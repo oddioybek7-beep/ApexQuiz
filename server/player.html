@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090f">
+<title>ApexQuiz</title>
+<style>
+  :root {
+    --bg: #07090f; --glass: rgba(20, 24, 38, .72); --glass-2: rgba(30, 36, 56, .8);
+    --line: rgba(255,255,255,.09); --line-2: rgba(255,255,255,.16);
+    --text: #eef0f6; --muted: #8d95ab; --faint: #5d657a;
+    --brand-1: #818cf8; --brand-2: #c084fc; --brand: #6d5efc;
+    --ok: #10b981; --bad: #ef4444;
+    --a0: #ef4444; --a0d: #b91c1c; --a1: #3b82f6; --a1d: #1d4ed8;
+    --a2: #f59e0b; --a2d: #b45309; --a3: #10b981; --a3d: #047857;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); overflow-x: hidden;
+    display: flex; flex-direction: column; min-height: 100dvh;
+  }
+  /* Harakatlanuvchi "aurora" fon */
+  .aurora { position: fixed; inset: -20%; z-index: -1; filter: blur(60px); opacity: .55; pointer-events: none; }
+  .aurora i { position: absolute; width: 55vmax; height: 55vmax; border-radius: 50%; animation: drift 18s ease-in-out infinite alternate; }
+  .aurora i:nth-child(1) { background: #4f46e5; top: -10%; left: -10%; }
+  .aurora i:nth-child(2) { background: #a21caf; bottom: -15%; right: -15%; animation-duration: 22s; }
+  .aurora i:nth-child(3) { background: #0e7490; top: 40%; left: 30%; width: 35vmax; height: 35vmax; animation-duration: 26s; opacity: .7; }
+  @keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
+  .grain { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 28px 28px; mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%); }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; padding-top: max(14px, env(safe-area-inset-top)); }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
+  .brand i { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--brand-1), var(--brand-2)); display: grid; place-items: center; font-style: normal; color: #0b0f19; font-size: 13px; box-shadow: 0 6px 18px -6px var(--brand-2); }
+  .brand b { background: linear-gradient(135deg, var(--brand-1), var(--brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .pill { font-size: 12px; font-weight: 700; background: var(--glass); border: 1px solid var(--line); padding: 6px 11px; border-radius: 99px; backdrop-filter: blur(12px); max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  main { flex: 1; display: flex; flex-direction: column; padding: 8px 18px 20px; gap: 16px; width: 100%; max-width: 520px; margin: 0 auto; }
+  .center { justify-content: center; align-items: center; text-align: center; }
+  h1 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  h2 { font-size: 21px; font-weight: 750; line-height: 1.35; letter-spacing: -.01em; }
+  .muted { color: var(--muted); }
+  .glass { background: var(--glass); border: 1px solid var(--line); border-radius: 26px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 30px 60px -30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06); }
+  .card { padding: 24px 20px; width: 100%; }
+  button { font: inherit; border: none; cursor: pointer; color: inherit; background: none; }
+
+  /* Bosqich ko'rsatkichi */
+  .steps { display: flex; align-items: center; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  .steps span { height: 6px; width: 28px; border-radius: 3px; background: var(--line-2); transition: all .3s; }
+  .steps span.on { width: 44px; background: linear-gradient(90deg, var(--brand-1), var(--brand-2)); }
+  .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #a5b4fc; margin-bottom: 8px; }
+
+  .field { position: relative; display: flex; gap: 10px; }
+  .field input {
+    flex: 1; min-width: 0; font: inherit; font-size: 21px; font-weight: 750; text-align: center;
+    padding: 17px 16px; border-radius: 18px; border: 2px solid var(--line-2); background: rgba(7,9,15,.6); color: var(--text); outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field input:focus { border-color: var(--brand-1); box-shadow: 0 0 0 5px rgba(129,140,248,.18); }
+  .field input::placeholder { color: var(--faint); font-weight: 600; }
+  .counter { position: absolute; right: 84px; bottom: -20px; font-size: 11px; color: var(--faint); font-weight: 600; }
+  .icon-btn { width: 62px; flex: none; border-radius: 18px; background: var(--glass-2); border: 2px solid var(--line-2); font-size: 26px; display: grid; place-items: center; transition: transform .2s; }
+  .icon-btn:active { transform: rotate(120deg) scale(.9); }
+
+  .cta {
+    position: relative; width: 100%; padding: 18px; border-radius: 18px; color: #fff; font-size: 18px; font-weight: 800; letter-spacing: .01em;
+    background: linear-gradient(135deg, #6366f1, #a855f7); box-shadow: 0 6px 0 #4338ca, 0 18px 36px -14px rgba(139,92,246,.8); overflow: hidden;
+    transition: transform .1s, box-shadow .1s;
+  }
+  .cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.28) 50%, transparent 70%); transform: translateX(-100%); animation: shine 3.2s ease-in-out infinite; }
+  @keyframes shine { 60%, 100% { transform: translateX(100%); } }
+  .cta:active { transform: translateY(4px); box-shadow: 0 2px 0 #4338ca; }
+  .cta:disabled { opacity: .55; }
+  .err { color: #fda4af; font-weight: 650; min-height: 22px; font-size: 14px; margin: 6px 0 4px; }
+  .fine { font-size: 12.5px; color: var(--faint); margin-top: 14px; }
+  .link { color: var(--muted); font-size: 14px; font-weight: 650; padding: 10px; margin-top: 4px; }
+
+  /* Avatar */
+  .ava { display: inline-block; line-height: 0; }
+  .ava svg { width: 100%; height: 100%; display: block; }
+  .stage { position: relative; width: 190px; height: 190px; margin: 0 auto 6px; display: grid; place-items: center; }
+  .stage::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle, rgba(167,139,250,.45), transparent 65%); animation: glow 3s ease-in-out infinite; }
+  .stage::after { content: ""; position: absolute; bottom: 8px; width: 120px; height: 18px; border-radius: 50%; background: radial-gradient(ellipse, rgba(129,140,248,.55), transparent 70%); }
+  .stage .ava { position: relative; width: 158px; height: 158px; z-index: 1; animation: hover 3.2s ease-in-out infinite; }
+  .stage.pop .ava { animation: popin .45s cubic-bezier(.2,1.5,.4,1), hover 3.2s ease-in-out .45s infinite; }
+  @keyframes glow { 50% { transform: scale(1.12); opacity: .7; } }
+  @keyframes hover { 50% { transform: translateY(-9px); } }
+  @keyframes popin { 0% { transform: scale(.7) rotate(-8deg); } 100% { transform: scale(1); } }
+  .who { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: rgba(7,9,15,.6); border: 1px solid var(--line); margin: 16px 0 12px; }
+  .tabs button { padding: 10px 4px; border-radius: 12px; font-size: 13px; font-weight: 750; color: var(--muted); transition: all .2s; }
+  .tabs button.on { background: var(--glass-2); color: var(--text); box-shadow: 0 4px 12px -4px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08); }
+  .opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .opt { aspect-ratio: 1; border-radius: 18px; background: rgba(7,9,15,.5); border: 2px solid var(--line); padding: 8px; display: grid; place-items: center; transition: transform .15s, border-color .15s, background .15s; position: relative; }
+  .opt .ava { width: 100%; height: 100%; }
+  .opt.on { border-color: var(--brand-1); background: rgba(129,140,248,.14); transform: translateY(-2px); }
+  .opt.on::after { content: "✓"; position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: var(--brand-1); color: #fff; font-size: 12px; font-weight: 900; display: grid; place-items: center; }
+  .swatch { width: 70%; height: 70%; border-radius: 50%; box-shadow: inset 0 -6px 0 rgba(0,0,0,.2); }
+  .row { display: flex; gap: 10px; align-items: stretch; }
+  .row .icon-btn { width: 64px; }
+
+  /* Lobby */
+  .rings { position: relative; width: 230px; height: 230px; display: grid; place-items: center; }
+  .rings b { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(167,139,250,.5); animation: ring 2.6s ease-out infinite; }
+  .rings b:nth-child(2) { animation-delay: .85s; } .rings b:nth-child(3) { animation-delay: 1.7s; }
+  @keyframes ring { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
+  .rings .ava { width: 150px; height: 150px; animation: hover 3.2s ease-in-out infinite; }
+  .live { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; padding: 9px 14px; border-radius: 99px; background: var(--glass); border: 1px solid var(--line); }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(16,185,129,.6); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+
+  /* Savol */
+  .qtop { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .qnum { font-weight: 800; font-size: 14px; color: var(--muted); }
+  .qnum b { color: var(--text); }
+  .clock { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-variant-numeric: tabular-nums; padding: 7px 12px; border-radius: 99px; background: var(--glass); border: 1px solid var(--line); }
+  .clock.low { color: #fda4af; border-color: rgba(239,68,68,.5); animation: tick 1s infinite; }
+  @keyframes tick { 50% { transform: scale(1.06); } }
+  .bar { height: 7px; background: rgba(255,255,255,.08); border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--brand-1), var(--brand-2)); transition: width .1s linear; }
+  .qcard { padding: 20px 18px; }
+
+  .answers { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 290px; }
+  .ans {
+    position: relative; border-radius: 24px; color: #fff; padding: 16px 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center;
+    font-size: 17px; font-weight: 800; word-break: break-word; overflow: hidden;
+    background: linear-gradient(160deg, var(--c), var(--cd));
+    box-shadow: 0 7px 0 var(--cd), 0 16px 30px -16px var(--c), inset 0 1px 0 rgba(255,255,255,.35);
+    transition: transform .08s, box-shadow .08s; animation: rise .35s cubic-bezier(.2,1.3,.4,1) backwards;
+  }
+  .ans:nth-child(2) { animation-delay: .05s; } .ans:nth-child(3) { animation-delay: .1s; } .ans:nth-child(4) { animation-delay: .15s; }
+  @keyframes rise { from { transform: translateY(18px) scale(.94); opacity: 0; } }
+  .ans::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 25% 12%, rgba(255,255,255,.3), transparent 45%); pointer-events: none; }
+  .ans:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--cd), inset 0 1px 0 rgba(255,255,255,.35); }
+  .badge { width: 56px; height: 56px; border-radius: 17px; background: rgba(255,255,255,.96); display: grid; place-items: center; transform: rotate(-6deg); box-shadow: 0 5px 12px rgba(0,0,0,.22); flex: none; }
+  .badge svg { width: 30px; height: 30px; }
+  .a0 { --c: var(--a0); --cd: var(--a0d); } .a1 { --c: var(--a1); --cd: var(--a1d); }
+  .a2 { --c: var(--a2); --cd: var(--a2d); } .a3 { --c: var(--a3); --cd: var(--a3d); }
+  .wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 28px; text-align: center; }
+  .wait .ans { width: 120px; height: 120px; flex: none; }
+  .dots { display: flex; gap: 6px; } .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); animation: dot 1.2s infinite; }
+  .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes dot { 30% { transform: translateY(-6px); background: var(--brand-1); } }
+
+  /* Natija */
+  .banner { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 22px; color: #fff; animation: popin .4s cubic-bezier(.2,1.5,.4,1); }
+  .banner.ok { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 18px 36px -18px #10b981; }
+  .banner.bad { background: linear-gradient(135deg, #b91c1c, #ef4444); box-shadow: 0 18px 36px -18px #ef4444; }
+  .banner.none { background: var(--glass); border: 1px solid var(--line); }
+  .banner-icon { width: 48px; height: 48px; border-radius: 50%; background: rgba(0,0,0,.2); display: grid; place-items: center; font-size: 24px; font-weight: 900; flex: none; }
+  .banner div { flex: 1; display: flex; flex-direction: column; }
+  .banner strong { font-size: 21px; }
+  .banner small { opacity: .9; font-weight: 650; }
+  .pts { font-size: 19px; font-weight: 900; background: rgba(0,0,0,.22); padding: 7px 12px; border-radius: 12px; }
+  .review { display: flex; flex-direction: column; gap: 8px; }
+  .rv { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #fff; font-weight: 750; background: linear-gradient(160deg, var(--c), var(--cd)); }
+  .rv.dim { opacity: .28; }
+  .rv.mine { opacity: 1; outline: 3px dashed rgba(255,255,255,.9); outline-offset: -4px; }
+  .rv.right { box-shadow: 0 0 0 3px #fff; }
+  .rv .badge { width: 34px; height: 34px; border-radius: 11px; transform: none; box-shadow: none; }
+  .rv .badge svg { width: 19px; height: 19px; }
+  .rv-text { flex: 1; word-break: break-word; }
+  .rv-tag { font-size: 10.5px; font-weight: 900; background: rgba(0,0,0,.3); padding: 3px 8px; border-radius: 99px; letter-spacing: .06em; }
+  .rv-mark { font-size: 22px; width: 22px; text-align: center; }
+  .medal { font-size: 54px; line-height: 1; margin-top: -8px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .stats div { padding: 16px; border-radius: 20px; background: var(--glass); border: 1px solid var(--line); }
+  .stats b { display: block; font-size: 26px; font-weight: 850; }
+  .stats small { color: var(--muted); font-weight: 650; }
+
+  .foot { display: flex; align-items: center; gap: 10px; padding: 12px 18px; padding-bottom: max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(7,9,15,.55); backdrop-filter: blur(14px); font-weight: 750; }
+  .foot .ava { width: 34px; height: 34px; }
+  .foot .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .foot .score { padding: 5px 11px; border-radius: 99px; background: rgba(129,140,248,.16); color: #c7d2fe; font-variant-numeric: tabular-nums; }
+  .big-emoji { font-size: 64px; line-height: 1; }
+  .qcard { text-align: center; }
+  .qflag { display: block; width: min(220px, 70%); aspect-ratio: 4 / 3; object-fit: cover; margin: 2px auto 14px; border-radius: 10px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.12); }
+  .qvisual { font-size: 64px; line-height: 1.15; margin: 0 0 10px; word-break: break-all; }
+  .qcolor { width: 120px; height: 120px; border-radius: 50%; margin: 2px auto 14px; box-shadow: 0 0 0 4px rgba(255,255,255,.14), 0 14px 30px -10px rgba(0,0,0,.7), inset 0 -10px 0 rgba(0,0,0,.14); }
+  .qvisual.many { font-size: 34px; letter-spacing: 2px; }
+
+  /* ===== Javob kartalari — "neon" dizayn ===== */
+  .ans {
+    --card: #111625;
+    align-items: flex-start; justify-content: space-between; text-align: left; gap: 16px; padding: 16px 16px 18px;
+    border-radius: 24px; border: 2px solid transparent;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      linear-gradient(145deg, var(--c), rgba(255,255,255,.06) 45%, var(--cd)) border-box;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.02), 0 20px 40px -24px var(--c), inset 0 0 40px -28px var(--c);
+    transition: transform .12s ease, box-shadow .2s;
+  }
+  .ans::before { inset: auto -30% -45% auto; width: 110%; height: 110%; border-radius: 50%; background: radial-gradient(circle, var(--c), transparent 62%); opacity: .22; }
+  .ans:active { transform: scale(.96); box-shadow: 0 0 0 1px rgba(255,255,255,.02), 0 10px 24px -14px var(--c); }
+  .ans:active, .ans.picked {
+    background: linear-gradient(150deg, var(--c), var(--cd)) padding-box, linear-gradient(150deg, rgba(255,255,255,.5), var(--cd)) border-box;
+  }
+  .hex {
+    position: relative; z-index: 1; width: 46px; height: 52px; flex: none; display: grid; place-items: center; color: #fff;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    background: linear-gradient(160deg, var(--c), var(--cd));
+  }
+  .hex svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+  .ans:active .hex, .ans.picked .hex { background: rgba(255,255,255,.95); color: var(--cd); }
+  .letter { position: absolute; top: 10px; right: 16px; z-index: 1; font-size: 34px; font-weight: 900; color: var(--c); opacity: .28; letter-spacing: -.02em; }
+  .ans:active .letter, .ans.picked .letter { color: #fff; opacity: .45; }
+  .txt { position: relative; z-index: 1; font-size: 17px; font-weight: 800; line-height: 1.3; }
+  .wait .ans { width: 128px; height: 128px; align-items: center; justify-content: center; }
+  .wait .ans .letter { top: auto; bottom: 6px; right: 12px; font-size: 26px; }
+
+  /* Natija ro'yxati */
+  .rv { --card: #111625; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(145deg, var(--c), rgba(255,255,255,.05) 55%, var(--cd)) border-box; border: 2px solid transparent; }
+  .rv .hex { width: 32px; height: 36px; }
+  .rv .hex svg { width: 15px; height: 15px; }
+  .rv-letter { font-weight: 900; color: var(--c); width: 16px; }
+  .rv.right { background: linear-gradient(150deg, var(--c), var(--cd)) padding-box, linear-gradient(150deg, #fff, var(--cd)) border-box; box-shadow: 0 14px 30px -16px var(--c); }
+  .rv.right .hex { background: #fff; color: var(--cd); }
+  .rv.right .rv-letter { color: #fff; }
+  .rv.dim { opacity: .4; filter: saturate(.4); }
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div><div class="grain"></div>
+<div id="app"></div>
+<script>
+/*AVATAR_LIB*/
+(() => {
+  'use strict';
+  const app = document.getElementById('app');
+  const SHAPES = [
+    '<svg viewBox="0 0 24 24"><path d="M12 3 22 20H2z" fill="currentColor"/></svg>',
+    '<svg viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12z" fill="currentColor"/></svg>',
+    '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>',
+    '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor"/></svg>',
+  ];
+  const LETTERS = 'ABCD';
+  const store = {
+    get() { try { return JSON.parse(sessionStorage.getItem('apex-player')); } catch { return null; } },
+    set(v) { try { sessionStorage.setItem('apex-player', JSON.stringify(v)); } catch {} },
+    clear() { try { sessionStorage.removeItem('apex-player'); } catch {} },
+  };
+
+  let me = store.get();
+  let view = null, es = null, deadline = 0, timerId = null;
+  let joinError = '', draftName = '', draftAvatar = ApexAvatar.random();
+  let lastMsg = 0, lastKey = '';
+
+  // Xavfsiz DOM qurish. "svg" — faqat o'zimiz raqamlardan yasagan SVG uchun.
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'class') el.className = v;
+      else if (k === 'svg') el.innerHTML = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : String(kid));
+    return el;
+  }
+  const ava = code => h('span', { class: 'ava', svg: ApexAvatar.svg(code) });
+  // Olti burchakli nishon ichida shakl
+  const badge = i => h('span', { class: 'hex', svg: SHAPES[i] });
+  // Savol rasmi: katta emoji/belgi yoki bayroq (faqat 2 harfli kod)
+  const media = q => q.flag && /^[a-z]{2}$/.test(q.flag)
+    ? h('img', { class: 'qflag', src: '/flags/' + q.flag + '.svg', alt: '' })
+    : q.visual && /^#[0-9a-f]{6}$/i.test(q.visual) ? h('div', { class: 'qcolor', style: 'background:' + q.visual })
+    : q.visual ? h('div', { class: 'qvisual' + (q.visual.length > 8 ? ' many' : '') }, q.visual) : null;
+
+  function top() {
+    return h('div', { class: 'top' },
+      h('div', { class: 'brand' }, h('i', {}, '▲'), h('span', {}, 'Apex', h('b', {}, 'Quiz'))),
+      view && view.title ? h('span', { class: 'pill' }, view.title) : null);
+  }
+  function foot() {
+    return view && me ? h('div', { class: 'foot' }, ava(me.avatar), h('span', { class: 'grow' }, me.name), h('span', { class: 'score' }, view.score + ' ball')) : null;
+  }
+  function screen(mainEl, withFoot = true) {
+    clearInterval(timerId);
+    app.replaceChildren(top(), mainEl, withFoot ? foot() : '');
+  }
+
+  // ---------- Taklif (QR ichidagi PIN + maxfiy kod) ----------
+  const qs = new URLSearchParams(location.search);
+  const invite = { pin: qs.get('pin') || '', t: qs.get('t') || '' };
+  const validInvite = /^\d{6}$/.test(invite.pin) && /^[a-f0-9]{24}$/.test(invite.t);
+  if (location.search) history.replaceState(null, '', location.pathname);
+
+  // ---------- 1-qadam: nik ----------
+  function joinScreen() {
+    if (!validInvite) {
+      screen(h('main', { class: 'center' },
+        h('div', { class: 'big-emoji' }, '📷'),
+        h('h1', {}, 'QR kodni skanerlang'),
+        h('p', { class: 'muted' }, joinError || "O'yinga qo'shilish uchun o'qituvchi ekranidagi QR kodni telefon kamerasi bilan skanerlang.")), false);
+      return;
+    }
+    const counter = h('span', { class: 'counter' }, `${draftName.length}/20`);
+    const name = h('input', { maxlength: '20', placeholder: 'Nikingiz', autocomplete: 'off', enterkeyhint: 'next', value: draftName,
+      oninput: () => { counter.textContent = `${name.value.length}/20`; } });
+    const ADJ = ['Tezkor', 'Aqlli', 'Quvnoq', 'Jasur', 'Chaqqon', 'Zukko', 'Sirli', 'Shiddatli', 'Kosmik', 'Oltin'];
+    const NOUN = ['Burgut', 'Sher', "Bo'ri", 'Lochin', 'Yulduz', 'Chaqmoq', 'Ninja', 'Panda', 'Raketa', 'Kometa'];
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const dice = h('button', { class: 'icon-btn', type: 'button', title: 'Tasodifiy nik', onclick: () => {
+      name.value = `${pick(ADJ)} ${pick(NOUN)}`; counter.textContent = `${name.value.length}/20`; name.focus();
+    } }, '🎲');
+    const err = h('div', { class: 'err' }, joinError);
+    const form = h('form', { onsubmit: e => {
+      e.preventDefault();
+      if (!name.value.trim()) { err.textContent = 'Nik kiriting yoki 🎲 ni bosing'; name.focus(); return; }
+      draftName = name.value.trim();
+      joinError = '';
+      avatarScreen();
+    } }, h('div', { class: 'field' }, name, dice, counter), err, h('button', { class: 'cta', type: 'submit' }, 'Davom etish'));
+
+    screen(h('main', { class: 'center' },
+      h('div', { class: 'glass card' },
+        h('div', { class: 'steps' }, h('span', { class: 'on' }), h('span')),
+        h('div', { class: 'eyebrow' }, '1-qadam · Nik'),
+        h('h1', {}, 'Kim bo\'lib o\'ynaysiz?'),
+        h('p', { class: 'muted', style: 'margin:8px 0 22px' }, 'Nik faqat shu o\'yin uchun — keyin o\'chadi'),
+        form,
+        h('p', { class: 'fine' }, "Ro'yxatdan o'tish va ilova o'rnatish shart emas"))), false);
+    name.focus();
+  }
+
+  // ---------- 2-qadam: avatar yasash ----------
+  function avatarScreen() {
+    const parts = ApexAvatar.decode(draftAvatar);
+    const TABS = [['shape', 'Shakl'], ['color', 'Rang'], ['eyes', "Ko'z"], ['acc', 'Aksessuar']];
+    let tab = 'shape';
+
+    const stage = h('div', { class: 'stage' });
+    const tabs = h('div', { class: 'tabs' });
+    const opts = h('div', { class: 'opts' });
+
+    const drawStage = (pop) => {
+      draftAvatar = ApexAvatar.encode(parts);
+      stage.className = 'stage' + (pop ? ' pop' : '');
+      stage.replaceChildren(ava(draftAvatar));
+    };
+    const drawTabs = () => tabs.replaceChildren(...TABS.map(([k, label]) =>
+      h('button', { type: 'button', class: k === tab ? 'on' : '', onclick: () => { tab = k; drawTabs(); drawOpts(); } }, label)));
+    const drawOpts = () => {
+      const n = ApexAvatar.N[tab];
+      opts.replaceChildren(...Array.from({ length: n }, (_, i) => {
+        const variant = { ...parts, [tab]: i };
+        const inner = tab === 'color'
+          ? h('span', { class: 'swatch', style: `background:linear-gradient(180deg,${ApexAvatar.COLORS[i][0]},${ApexAvatar.COLORS[i][1]})` })
+          : ava(ApexAvatar.encode(variant));
+        return h('button', { type: 'button', class: 'opt' + (parts[tab] === i ? ' on' : ''), title: ApexAvatar.NAMES[tab][i],
+          onclick: () => { parts[tab] = i; drawStage(true); drawOpts(); } }, inner);
+      }));
+    };
+    const shuffle = h('button', { class: 'icon-btn', type: 'button', title: 'Tasodifiy avatar', onclick: () => {
+      Object.assign(parts, ApexAvatar.decode(ApexAvatar.random())); drawStage(true); drawOpts();
+    } }, '🎲');
+
+    const err = h('div', { class: 'err' });
+    const go = h('button', { class: 'cta', type: 'button', onclick: async () => {
+      go.disabled = true;
+      try {
+        const r = await fetch('/p/join', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin: invite.pin, t: invite.t, name: draftName, avatar: draftAvatar }) });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || 'Xatolik');
+        me = { ...j, avatar: draftAvatar };
+        store.set(me);
+        connect();
+      } catch (ex) {
+        err.textContent = ex.message || "Ulanib bo'lmadi";
+        go.disabled = false;
+      }
+    } }, "O'yinga kirish");
+
+    drawStage(true); drawTabs(); drawOpts();
+    screen(h('main', { class: 'center' },
+      h('div', { class: 'glass card' },
+        h('div', { class: 'steps' }, h('span'), h('span', { class: 'on' })),
+        h('div', { class: 'eyebrow' }, '2-qadam · Avatar'),
+        stage,
+        h('div', { class: 'who' }, draftName),
+        tabs, opts, err,
+        h('div', { class: 'row' }, go, shuffle),
+        h('button', { type: 'button', class: 'link', onclick: joinScreen }, "← Nikni o'zgartirish"))), false);
+  }
+
+  // ---------- Jonli ulanish + zaxira ----------
+  function query() { return new URLSearchParams({ pin: me.pin, id: me.id, key: me.key }); }
+
+  function handle(v) {
+    lastMsg = Date.now();
+    if (v.state === 'closed') { if (es) es.close(); store.clear(); closedScreen(v.reason); return; }
+    if (Number.isInteger(v.avatar)) me.avatar = v.avatar;
+    const key = JSON.stringify({ ...v, question: v.question ? { ...v.question, remainingMs: 0 } : undefined });
+    if (v.state === 'question' && v.question.remainingMs != null) deadline = Date.now() + v.question.remainingMs;
+    if (key === lastKey) return; // o'zgarish yo'q — ekran qayta chizilmaydi (taymer silliq qoladi)
+    lastKey = key;
+    view = v;
+    render();
+  }
+
+  // Ulanish ikki yo'l bilan:
+  //  1) holatni so'rab olish (/p/state) — har doim ishlaydi, jumladan Cloudflare tekin tunnelida
+  //  2) jonli oqim (/p/events) — ishlasa tezroq; 3 soniyada xabar bermasa yopiladi
+  //     (tekin tunnel jonli oqimni qo'llamaydi, ochiq qolsa ulanish joyini band qiladi)
+  let sseOk = false, fetching = false;
+
+  async function fetchState() {
+    if (!me || fetching) return;
+    fetching = true;
+    try {
+      const r = await fetch('/p/state?' + query(), { cache: 'no-store' });
+      if (r.status === 404) {
+        if (view) handle({ state: 'closed', reason: "O'yin yopildi" });
+        else { store.clear(); me = null; joinError = "O'yin topilmadi yoki tugagan"; joinScreen(); }
+        return;
+      }
+      if (r.ok) handle(await r.json());
+    } catch { /* internet uzilib qolgan — keyingi urinishda */ }
+    finally { fetching = false; }
+  }
+
+  function connect() {
+    if (es) es.close();
+    sseOk = false;
+    fetchState(); // darhol — jonli oqimni kutmasdan
+    try {
+      es = new EventSource('/p/events?' + query());
+      es.onmessage = e => { sseOk = true; try { handle(JSON.parse(e.data)); } catch {} };
+      es.onerror = () => {};
+    } catch { es = null; }
+    setTimeout(() => {
+      if (!sseOk && es) { es.close(); es = null; }
+    }, 3000);
+  }
+
+  // Jonli oqim ishlamasa — har soniyada; ishlasa — faqat 5 soniya jim qolganda
+  setInterval(() => {
+    if (!me) return;
+    if (sseOk && es && Date.now() - lastMsg < 5000) return;
+    fetchState();
+  }, 1000);
+
+  function render() {
+    if (!view) return;
+    if (view.state === 'lobby') return lobbyScreen();
+    if (view.state === 'question') return questionScreen();
+    if (view.state === 'reveal') return revealScreen();
+    if (view.state === 'end') return endScreen();
+  }
+
+  function lobbyScreen() {
+    screen(h('main', { class: 'center' },
+      h('div', { class: 'rings' }, h('b'), h('b'), h('b'), ava(me.avatar)),
+      h('div', { class: 'eyebrow', style: 'margin:4px 0 0' }, "Siz o'yindasiz"),
+      h('h1', {}, me.name),
+      h('p', { class: 'muted' }, "Ekranga qarang — o'zingizni ko'rasiz 👀"),
+      h('div', { class: 'live' }, h('i'), `${view.players} ta o'yinchi · boshlanishini kuting`)));
+  }
+
+  function questionScreen() {
+    const q = view.question;
+    const timed = q.remainingMs != null && q.time > 0;
+    const fill = h('i', { style: 'width:100%' });
+    const secs = h('span', {}, timed ? '' : '∞');
+    const clock = h('span', { class: 'clock' }, '⏱', secs);
+    const tick = () => {
+      const left = Math.max(0, deadline - Date.now());
+      fill.style.width = (left / (q.time * 1000)) * 100 + '%';
+      secs.textContent = Math.ceil(left / 1000) + 's';
+      clock.classList.toggle('low', left < 5000);
+    };
+
+    const body = view.answered != null
+      ? h('div', { class: 'glass wait' },
+          h('div', { class: 'ans picked a' + view.answered }, badge(view.answered), h('span', { class: 'letter' }, LETTERS[view.answered])),
+          h('h2', {}, 'Javob qabul qilindi!'),
+          h('div', { class: 'dots' }, h('i'), h('i'), h('i')),
+          h('p', { class: 'muted' }, 'Boshqalar javob berishini kutyapmiz'))
+      : h('div', { class: 'answers' }, q.options.map((opt, i) =>
+          h('button', { class: 'ans a' + i, onclick: () => answer(i) },
+            badge(i), h('span', { class: 'letter' }, LETTERS[i]), h('span', { class: 'txt' }, opt))));
+
+    screen(h('main', {},
+      h('div', { class: 'qtop' }, h('span', { class: 'qnum' }, 'Savol ', h('b', {}, view.qIndex + 1), ` / ${view.total}`), clock),
+      timed ? h('div', { class: 'bar' }, fill) : null,
+      h('div', { class: 'glass qcard' }, media(q), h('h2', {}, q.text)),
+      body));
+    if (timed) { tick(); timerId = setInterval(tick, 100); }
+  }
+
+  async function answer(choice) {
+    if (navigator.vibrate) navigator.vibrate(25);
+    view = { ...view, answered: choice };
+    questionScreen();
+    try {
+      await fetch('/p/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: me.pin, id: me.id, key: me.key, choice }) });
+    } catch {}
+  }
+
+  function revealScreen() {
+    const l = view.last || {};
+    const cls = l.correct ? 'ok' : l.answered ? 'bad' : 'none';
+    const q = view.question || { text: '', options: [] };
+    const list = h('div', { class: 'review' }, q.options.map((opt, i) => {
+      const isCorrect = i === view.correct, isMine = i === view.myChoice;
+      return h('div', { class: `rv a${i}${isCorrect ? ' right' : ' dim'}${isMine ? ' mine' : ''}` },
+        badge(i), h('span', { class: 'rv-letter' }, LETTERS[i]), h('span', { class: 'rv-text' }, opt),
+        isMine ? h('span', { class: 'rv-tag' }, 'SIZ') : null,
+        h('span', { class: 'rv-mark' }, isCorrect ? '✓' : isMine ? '✗' : ''));
+    }));
+    const sub = l.correct ? `${l.place}-bo'lib topdingiz · reytingda ${view.rank}-o'rin` : `Reytingda ${view.rank}-o'rin`;
+    screen(h('main', {},
+      h('div', { class: 'banner ' + cls },
+        h('span', { class: 'banner-icon' }, l.correct ? '✓' : l.answered ? '✗' : '⏱'),
+        h('div', {}, h('strong', {}, l.correct ? "To'g'ri!" : l.answered ? "Noto'g'ri" : 'Javob bermadingiz'), h('small', {}, sub)),
+        l.correct ? h('span', { class: 'pts' }, '+' + l.points) : null),
+      h('div', { class: 'glass qcard' }, h('div', { class: 'qnum', style: 'margin-bottom:6px' }, `Savol ${view.qIndex + 1} / ${view.total}`), media(q), h('h2', {}, q.text)),
+      list,
+      h('p', { class: 'muted', style: 'text-align:center' }, 'Keyingi savolni kuting…')));
+  }
+
+  function endScreen() {
+    const medal = ['🥇', '🥈', '🥉'][view.rank - 1];
+    screen(h('main', { class: 'center' },
+      h('div', { class: 'stage pop' }, ava(me.avatar)),
+      medal ? h('div', { class: 'medal' }, medal) : null,
+      h('div', { class: 'eyebrow' }, "O'yin tugadi"),
+      h('h1', {}, view.rank <= 3 ? 'Ajoyib natija!' : 'Yaxshi o\'yin!'),
+      h('div', { class: 'stats' },
+        h('div', {}, h('b', {}, `${view.rank}-o'rin`), h('small', {}, `${view.players} ishtirokchidan`)),
+        h('div', {}, h('b', {}, view.score), h('small', {}, 'jami ball'))),
+      h('p', { class: 'muted' }, view.title)));
+  }
+
+  function closedScreen(reason) {
+    view = null; me = null;
+    screen(h('main', { class: 'center' },
+      h('div', { class: 'big-emoji' }, '👋'),
+      h('h1', {}, reason || "O'yin yopildi"),
+      h('p', { class: 'muted' }, "Yangi o'yinga qo'shilish uchun yangi QR kodni skanerlang.")), false);
+  }
+
+  if (me && validInvite && invite.pin !== me.pin) { store.clear(); me = null; }
+  if (me && me.pin && me.id && me.key) connect();
+  else joinScreen();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+  <title>ApexQuiz</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- SVG ikonlar to'plami -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="g-brand" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#818cf8" />
+        <stop offset="1" stop-color="#c084fc" />
+      </linearGradient>
+    </defs>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-games" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.9 5.9 6.1.9-4.5 4.3 1 6.1L12 17.3l-5.5 2.9 1-6.1L3 9.8l6.1-.9z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M6 20v-5M12 20v-10M18 20V4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 32 32">
+      <path d="M5 33c1-6 5-8 11-8s10 2 11 8z" fill="#4f46e5"/>
+      <rect x="13.5" y="21" width="5" height="5" fill="#d9a066"/>
+      <circle cx="16" cy="15" r="8.5" fill="#f1c27d"/>
+      <path d="M7.5 15c-1-6 3-9.5 8.5-9.5s9.5 3 9 8c-2.5-2-5.5-3-8.5-3.5-1.7 2-4.7 3.5-9 5z" fill="#2b1a10"/>
+      <circle cx="12.8" cy="16" r="1.1" fill="#1f2937"/>
+      <circle cx="19.2" cy="16" r="1.1" fill="#1f2937"/>
+      <path d="M13.5 19.3q2.5 1.8 5 0" stroke="#9a3412" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <!-- Chap panel -->
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="9" fill="url(#g-brand)" />
+          <path d="M16 7 25 24h-5l-4-8-4 8H7z" fill="#0b0f19" />
+        </svg>
+        <span class="brand-name">Apex<span>Quiz</span></span>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-label">Asosiy</div>
+        <button class="nav-item active" data-page="dashboard">
+          <svg class="ico"><use href="#i-dashboard"/></svg> Dashboard
+        </button>
+        <button class="nav-item" data-page="library">
+          <svg class="ico"><use href="#i-games"/></svg> Kutubxona
+        </button>
+        <button class="nav-item" data-page="tests">
+          <svg class="ico"><use href="#i-list"/></svg> Testlarim
+        </button>
+        <button class="nav-item" data-page="profile">
+          <svg class="ico"><use href="#i-user"/></svg> Profil
+        </button>
+
+        <div class="nav-label">Darajalar</div>
+        <button class="nav-item lvl-middle" data-page="middle">
+          <span class="lvl-dot"></span> Middle
+        </button>
+        <button class="nav-item lvl-normal" data-page="normal">
+          <span class="lvl-dot"></span> Normal
+        </button>
+        <button class="nav-item lvl-professional" data-page="professional">
+          <span class="lvl-dot"></span> Professional
+        </button>
+
+        <div class="nav-spacer"></div>
+        <button class="nav-item" data-page="settings">
+          <svg class="ico"><use href="#i-settings"/></svg> Sozlamalar
+        </button>
+      </nav>
+
+      <div class="user-chip" data-goto="profile">
+        <div class="avatar sm" id="side-avatar">F</div>
+        <div class="user-chip-text">
+          <strong id="side-name">Foydalanuvchi</strong>
+          <small>Ustoz · profil</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Asosiy qism -->
+    <main class="content">
+      <!-- Dashboard -->
+      <section class="page active" id="page-dashboard">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Dashboard</p>
+            <h1 id="greeting">Xush kelibsiz</h1>
+            <p class="muted">Bilimingizni sinang va natijalaringizni kuzating.</p>
+          </div>
+          <button class="btn btn-primary" data-goto="normal">
+            <svg class="ico fill"><use href="#i-play"/></svg> Tezkor o'yin
+          </button>
+        </header>
+
+        <!-- Qidiruv -->
+        <div class="dash-search" id="search">
+          <div class="dash-search-field">
+            <svg class="ico"><use href="#i-search"/></svg>
+            <input type="text" id="search-input" placeholder="Viktorina, test, savol yoki bo'lim qidirish…" autocomplete="off" />
+            <kbd>Ctrl K</kbd>
+          </div>
+          <div class="dash-results" id="search-results" hidden></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-icon indigo"><svg class="ico"><use href="#i-games"/></svg></div>
+            <div class="stat-label">O'tkazilgan o'yinlar</div>
+            <div class="stat-value" id="stat-games">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon amber"><svg class="ico"><use href="#i-star"/></svg></div>
+            <div class="stat-label">Jami ishtirokchilar</div>
+            <div class="stat-value" id="stat-score">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon emerald"><svg class="ico"><use href="#i-target"/></svg></div>
+            <div class="stat-label">O'rtacha aniqlik</div>
+            <div class="stat-value" id="stat-accuracy">0%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon rose"><svg class="ico"><use href="#i-trophy"/></svg></div>
+            <div class="stat-label">Eng yuqori ball</div>
+            <div class="stat-value" id="stat-best">0</div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>Darajani tanlang</h2>
+          <p class="muted">Har bir daraja savollar qiyinligi va vaqt bilan farq qiladi</p>
+        </div>
+        <div class="levels" id="level-cards"></div>
+      </section>
+
+      <!-- Daraja sahifalari (renderer.js to'ldiradi) -->
+      <section class="page" id="page-middle"></section>
+      <section class="page" id="page-normal"></section>
+      <section class="page" id="page-professional"></section>
+
+      <!-- Profil / Mening testlarim -->
+      <section class="page" id="page-profile">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Profil</p>
+            <h1>Mening hisobim</h1>
+          </div>
+        </header>
+
+        <div class="profile-card">
+          <div class="avatar lg" id="profile-avatar">F</div>
+          <div class="profile-info">
+            <h2 id="profile-name">Foydalanuvchi</h2>
+            <p class="muted">Ismni Sozlamalar bo'limida o'zgartirishingiz mumkin</p>
+          </div>
+          <div class="profile-stat">
+            <strong id="profile-test-count">0</strong>
+            <small>ta test</small>
+          </div>
+        </div>
+
+        <div class="role-card">
+          <span class="role-badge">🎓 Ustoz</span>
+          <p>Ilovani o'rnatgan siz — ustozsiz. <b>Testlarim</b> bo'limida o'z testlaringizni yaratib, o'quvchilar bilan o'ynashingiz mumkin.</p>
+          <button class="btn btn-primary" data-goto="tests">Testlarimga o'tish →</button>
+        </div>
+      </section>
+
+      <!-- Kutubxona: tayyor savollar bazasi -->
+      <section class="page" id="page-library">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Savollar kutubxonasi</p>
+            <h1>Kutubxona</h1>
+            <p class="muted" id="lib-cat-desc"></p>
+          </div>
+          <div class="lib-settings">
+            <label>Savollar
+              <select id="lib-count"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select>
+            </label>
+            <label>Taymer
+              <select id="lib-timer"><option value="auto" selected>Avtomatik</option><option value="0">Taymersiz</option><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option></select>
+            </label>
+          </div>
+        </header>
+        <div class="lib-tabs" id="lib-tabs"></div>
+        <div class="lib-tabs lib-groups" id="lib-groups" hidden></div>
+        <div class="lib-grid" id="lib-grid"></div>
+        <p class="lib-note">🎲 Har o'yinda savollar tasodifiy tanlanadi va mavzudagi barcha savollar berilmaguncha takrorlanmaydi. Javoblar tartibi ham har safar aralashadi.<br>📚 Manbalar: geografiya va kimyo — <b>Wikidata</b> (Vikipediya ma'lumotlar bazasi, CC0), bayroqlar — <b>flag-icons</b> (MIT), matematika va hisob-kitob masalalari — avtomatik hisoblanadi.</p>
+      </section>
+
+      <!-- Ustozning testlari -->
+      <section class="page" id="page-tests">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Ustoz paneli</p>
+            <h1>Testlarim</h1>
+            <p class="muted">O'z testlaringizni yarating, tahrirlang va o'quvchilar bilan o'ynang</p>
+          </div>
+          <button class="btn btn-primary" id="new-test-btn">
+            <svg class="ico"><use href="#i-plus"/></svg> Yangi test
+          </button>
+        </header>
+
+        <form class="new-test" id="new-test-form" hidden>
+          <input type="text" id="new-test-name" maxlength="100" placeholder="Test nomi, masalan: Kimyo asoslari" required />
+          <select id="new-test-level">
+            <option value="middle">Middle</option>
+            <option value="normal" selected>Normal</option>
+            <option value="professional">Professional</option>
+          </select>
+          <button class="btn btn-primary" type="submit">Yaratish va savol qo'shish →</button>
+        </form>
+
+        <div class="tests-filter" id="tests-filter-box" hidden>
+          <svg class="ico"><use href="#i-search"/></svg>
+          <input type="text" id="tests-filter" placeholder="Testlarni nomi bo'yicha qidirish…" autocomplete="off" />
+          <span class="tests-filter-count" id="tests-filter-count"></span>
+        </div>
+        <div class="tests-grid" id="my-tests"></div>
+        <div class="empty" id="my-tests-empty">
+          <svg class="ico"><use href="#i-list"/></svg>
+          <p id="empty-title">Hali test yaratmagansiz</p>
+          <small class="muted" id="empty-text">"Yangi test" tugmasi orqali birinchi testingizni yarating</small>
+        </div>
+      </section>
+
+      <!-- Test muharriri -->
+      <section class="page" id="page-editor">
+        <div class="ed-top">
+          <button class="btn btn-ghost" id="ed-back">← Testlarim</button>
+          <input type="text" class="ed-name" id="ed-name" maxlength="100" placeholder="Test nomi" />
+          <select id="ed-level">
+            <option value="middle">Middle</option>
+            <option value="normal">Normal</option>
+            <option value="professional">Professional</option>
+          </select>
+          <select id="ed-timer" title="Har bir savolga vaqt">
+            <option value="0">⏱ Taymersiz</option>
+            <option value="10">⏱ 10 soniya</option>
+            <option value="20">⏱ 20 soniya</option>
+            <option value="30">⏱ 30 soniya</option>
+            <option value="60">⏱ 60 soniya</option>
+            <option value="120">⏱ 2 daqiqa</option>
+          </select>
+          <span class="ed-status" id="ed-status"></span>
+          <button class="btn btn-ghost" id="ed-save">Saqlash</button>
+          <button class="btn btn-primary" id="ed-play">▶ O'ynash</button>
+        </div>
+        <div class="ed-body">
+          <aside class="ed-list">
+            <div class="ed-list-items" id="ed-list"></div>
+            <button class="ed-add" id="ed-add">＋ Savol qo'shish</button>
+          </aside>
+          <div class="ed-main" id="ed-main"></div>
+        </div>
+      </section>
+
+      <!-- Sozlamalar -->
+      <section class="page" id="page-settings">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Sozlamalar</p>
+            <h1>Ilova sozlamalari</h1>
+            <p class="muted">ApexQuiz'ni o'zingizga moslang</p>
+          </div>
+        </header>
+
+        <div class="settings">
+          <div class="settings-group">
+            <h3>Hisob</h3>
+            <label class="setting">
+              <span><strong>Foydalanuvchi nomi</strong><small>O'yinda ko'rinadigan ism</small></span>
+              <input type="text" id="set-name" placeholder="Ismingiz" />
+            </label>
+            <label class="setting">
+              <span><strong>Til</strong><small>Interfeys tili</small></span>
+              <select id="set-lang">
+                <option value="uz">O'zbekcha</option>
+                <option value="ru">Русский</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="settings-group">
+            <h3>Ovoz</h3>
+            <label class="setting">
+              <span><strong>Ovoz effektlari</strong><small>Javob berilganda ovoz chiqarish</small></span>
+              <input type="checkbox" class="toggle" id="set-sound" checked />
+            </label>
+            <label class="setting">
+              <span><strong>Fon musiqasi</strong><small>O'yin davomida musiqa</small></span>
+              <input type="checkbox" class="toggle" id="set-music" />
+            </label>
+          </div>
+
+          <div class="settings-actions">
+            <button class="btn btn-primary" id="save-settings">Saqlash</button>
+            <span class="saved-msg" id="saved-msg">✓ Saqlandi</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Yordamchi agent -->
+  <div class="agent" id="agent">
+    <div class="agent-panel" id="agent-panel" hidden>
+      <div class="agent-head">
+        <div class="agent-avatar">
+          <svg viewBox="0 0 32 32"><use href="#i-bot"/></svg>
+          <span class="online"></span>
+        </div>
+        <div class="agent-title">
+          <strong>Server boshqaruvi</strong>
+          <small>Apex administrator · nazorat ostida</small>
+        </div>
+        <button class="agent-close" id="agent-close" title="Yopish"><svg class="ico"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="srv-body">
+        <div class="srv-status off" id="srv-card">
+          <span class="srv-dot"></span>
+          <div class="srv-status-text">
+            <strong id="srv-state">O'chiq</strong>
+            <small id="srv-addr">Server ishlamayapti</small>
+          </div>
+        </div>
+
+        <div class="srv-actions">
+          <button class="btn btn-primary" id="srv-start">⏻ Yoqish</button>
+          <button class="btn btn-ghost" id="srv-stop">O'chirish</button>
+          <button class="btn btn-ghost" id="srv-restart" title="Qayta ishga tushirish">↻</button>
+        </div>
+
+        <div class="srv-alarm" id="srv-alarm" hidden>
+          <strong>🛡️ Hujum aniqlandi — server himoya rejimida</strong>
+          <small id="srv-alarm-reason"></small>
+          <small>Internet uzildi, o'yinlar yopildi, ma'lumotlar bloklandi. Kompyuter fayllari xavfsiz.</small>
+          <button class="btn" id="srv-unlock">Blokdan chiqarish</button>
+        </div>
+
+        <div class="srv-net" id="srv-net"></div>
+
+        <div class="srv-metrics">
+          <div><small>Ish vaqti</small><strong id="m-uptime">—</strong></div>
+          <div><small>O'yinlar</small><strong id="m-req">—</strong></div>
+          <div><small>O'yinchilar</small><strong id="m-mem">—</strong></div>
+          <div><small>Bloklangan</small><strong id="m-blocked">—</strong></div>
+        </div>
+
+        <div class="srv-section">
+          <h4>Himoya</h4>
+          <ul class="srv-security" id="srv-security">
+            <li>Boshqaruv qismi faqat shu kompyuterda (127.0.0.1)</li>
+            <li>O'yinchilar faqat tunnel orqali — kompyuterda port ochilmaydi</li>
+            <li>Har yoqilganda yangi 256-bit maxfiy kalit</li>
+            <li>Fayl qamog'i: faqat <code>server-data</code> papkasi</li>
+            <li>cmd / shell buyruqlari va eval() taqiqlangan</li>
+            <li>Brauzer va begona so'rovlar bloklanadi</li>
+            <li>So'rov hajmi, tezligi va urinishlar cheklangan</li>
+          </ul>
+        </div>
+
+        <div class="srv-section">
+          <h4>Terminal</h4>
+          <div class="srv-log" id="srv-log"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Ish joyi: stul (personaj orqasida) -->
+    <div class="chair" id="agent-chair">
+      <svg viewBox="0 0 50 90">
+        <ellipse cx="26" cy="88" rx="21" ry="2" fill="rgba(0,0,0,0.4)" />
+        <rect x="23" y="72" width="5" height="11" fill="#475569" />
+        <path d="M8 83h36" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+        <circle cx="8" cy="86" r="2.4" fill="#0f172a" />
+        <circle cx="26" cy="86" r="2.4" fill="#0f172a" />
+        <circle cx="44" cy="86" r="2.4" fill="#0f172a" />
+        <rect x="2" y="26" width="11" height="46" rx="5.5" fill="#3730a3" />
+        <rect x="5" y="31" width="4" height="34" rx="2" fill="#6366f1" opacity="0.55" />
+        <rect x="4" y="66" width="42" height="7" rx="3.5" fill="#312e81" />
+      </svg>
+    </div>
+
+    <!-- Yuradigan personaj (odam) -->
+    <div class="walker walking" id="agent-fab" title="Apex administrator — server boshqaruvi">
+      <div class="bubble" id="agent-bubble"></div>
+      <span class="agent-badge" id="agent-badge" hidden>!</span>
+      <div class="walker-flip">
+        <svg class="walker-svg" viewBox="0 0 60 92">
+          <defs>
+            <linearGradient id="g-hoodie" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#818cf8" />
+              <stop offset="1" stop-color="#6366f1" />
+            </linearGradient>
+          </defs>
+          <ellipse class="shadow" cx="30" cy="88" rx="14" ry="2.3" fill="rgba(0,0,0,0.45)" />
+
+          <!-- tik turgan oyoqlar -->
+          <g class="legs-stand">
+            <g class="leg leg-r"><rect x="30" y="55" width="7.5" height="28" rx="3.5" fill="#1e3a8a" /><rect x="29" y="81" width="12" height="6" rx="3" fill="#cbd5e1" /></g>
+            <g class="leg leg-l"><rect x="23" y="55" width="7.5" height="28" rx="3.5" fill="#2563eb" /><rect x="22" y="81" width="12" height="6" rx="3" fill="#ffffff" /></g>
+          </g>
+
+          <!-- o'tirgan oyoqlar -->
+          <g class="legs-sit">
+            <rect x="25" y="61" width="29" height="8" rx="4" fill="#1e3a8a" />
+            <rect x="47" y="63" width="7.5" height="20" rx="3.5" fill="#1e3a8a" />
+            <rect x="47" y="81" width="13" height="6" rx="3" fill="#cbd5e1" />
+            <rect x="23" y="63" width="28" height="8" rx="4" fill="#2563eb" />
+            <rect x="44" y="65" width="7.5" height="18" rx="3.5" fill="#2563eb" />
+            <rect x="44" y="81" width="13" height="6" rx="3" fill="#ffffff" />
+          </g>
+
+          <g class="upper">
+            <!-- orqa qo'l -->
+            <g class="arm arm-r"><rect x="28" y="35" width="7" height="21" rx="3.5" fill="#4f46e5" /><circle cx="31.5" cy="57" r="3.2" fill="#e0ac69" /></g>
+            <!-- tana: xudi -->
+            <path d="M19 42a9 9 0 0 1 9-9h4a9 9 0 0 1 9 9v16H19z" fill="url(#g-hoodie)" />
+            <rect x="19" y="54" width="22" height="5" rx="2.5" fill="#4f46e5" />
+            <path d="M27.5 34l2.5 5 2.5-5" stroke="#c7d2fe" stroke-width="1.2" fill="none" stroke-linecap="round" />
+            <!-- bo'yin va bosh -->
+            <rect x="27" y="27" width="6" height="7" rx="2" fill="#d9a066" />
+            <g class="head">
+              <circle cx="30" cy="19" r="10" fill="#f1c27d" />
+              <path d="M20 19c-1-7 3.5-11 10-11s11 3.5 10.5 9.5c-3-2.5-6.5-3.5-10-4-2 2.5-5.5 4-10.5 5.5z" fill="#2b1a10" />
+              <circle cx="22" cy="20.5" r="2" fill="#e0ac69" />
+              <g class="eyes">
+                <circle cx="32" cy="20" r="1.3" fill="#1f2937" />
+                <circle cx="37" cy="20" r="1.3" fill="#1f2937" />
+              </g>
+              <path d="M32.5 24.3q2.3 1.7 4.6 0" stroke="#9a3412" stroke-width="1.2" fill="none" stroke-linecap="round" />
+              <circle cx="38.3" cy="23" r="1.4" fill="#fb7185" opacity="0.35" />
+            </g>
+            <!-- old qo'l -->
+            <g class="arm arm-l"><rect x="25" y="35" width="7" height="21" rx="3.5" fill="#818cf8" /><circle cx="28.5" cy="57" r="3.2" fill="#f1c27d" /></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Ish joyi: stol va kompyuter (personaj oldida) -->
+    <div class="desk" id="agent-desk" title="Apex yordamchining ish joyi">
+      <svg viewBox="0 0 150 120">
+        <ellipse cx="75" cy="117" rx="72" ry="2.5" fill="rgba(0,0,0,0.4)" />
+        <!-- monitor -->
+        <rect x="74" y="66" width="10" height="12" fill="#334155" />
+        <rect x="64" y="75" width="30" height="3" rx="1.5" fill="#475569" />
+        <rect x="40" y="20" width="78" height="48" rx="5" fill="#1e293b" />
+        <rect x="44" y="24" width="70" height="40" rx="2" fill="#0b0f19" />
+        <rect class="screen-glow" x="44" y="24" width="70" height="40" rx="2" fill="url(#g-brand)" opacity="0.08" />
+        <!-- ekranda viktorina -->
+        <rect x="49" y="28" width="38" height="4" rx="2" fill="#a5b4fc" />
+        <rect class="cursor" x="89" y="28" width="2" height="4" fill="#ffffff" />
+        <rect class="ans a1" x="49" y="36" width="29" height="11" rx="2" fill="#f43f5e" />
+        <rect class="ans a2" x="80" y="36" width="29" height="11" rx="2" fill="#3b82f6" />
+        <rect class="ans a3" x="49" y="49" width="29" height="11" rx="2" fill="#f59e0b" />
+        <rect class="ans a4" x="80" y="49" width="29" height="11" rx="2" fill="#10b981" />
+        <circle cx="79" cy="66" r="0.9" fill="#6ee7b7" />
+        <!-- klaviatura va sichqoncha -->
+        <rect x="10" y="74" width="30" height="4" rx="1.5" fill="#cbd5e1" />
+        <rect x="12" y="75" width="26" height="1" fill="#94a3b8" />
+        <rect x="44" y="74.5" width="6" height="3.5" rx="1.7" fill="#cbd5e1" />
+        <!-- krujka -->
+        <rect x="124" y="66" width="11" height="12" rx="2" fill="#f59e0b" />
+        <path d="M135 69h2a3 3 0 0 1 0 6h-2" stroke="#f59e0b" stroke-width="1.8" fill="none" />
+        <path class="steam" d="M128 63c-2-2 2-3 0-6M131 63c-2-2 2-3 0-6" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" fill="none" stroke-linecap="round" />
+        <!-- stol -->
+        <rect x="0" y="78" width="150" height="6" rx="2" fill="#64748b" />
+        <rect x="0" y="78" width="150" height="2" rx="1" fill="#94a3b8" />
+        <rect x="2" y="84" width="6" height="32" fill="#475569" />
+        <rect x="142" y="84" width="6" height="32" fill="#475569" />
+        <rect x="104" y="84" width="38" height="20" rx="2" fill="#334155" />
+        <rect x="118" y="92" width="10" height="2" rx="1" fill="#64748b" />
+        <!-- serverga kabel -->
+        <path d="M84 84c0 14 30 18 66 14" stroke="#334155" stroke-width="1.6" fill="none" />
+      </svg>
+    </div>
+
+    <!-- Server shkafi (stol yonida) -->
+    <div class="server off" id="agent-server" title="ApexQuiz server — boshqarish uchun bosing">
+      <svg viewBox="0 0 46 116">
+        <ellipse cx="23" cy="113" rx="22" ry="2.5" fill="rgba(0,0,0,0.4)" />
+        <rect x="1" y="2" width="44" height="108" rx="4" fill="#1e293b" />
+        <rect x="1" y="2" width="44" height="5" rx="2" fill="#334155" />
+        <rect x="4" y="9" width="38" height="97" rx="2" fill="#0f172a" />
+        <g class="units">
+          <g transform="translate(6 12)"><rect width="34" height="13" rx="1.5" fill="#1e293b"/><path d="M14 4h16M14 7h16M14 10h16" stroke="#334155" stroke-width="1"/><circle class="led g d1" cx="4.5" cy="4.5" r="1.5"/><circle class="led b d2" cx="9" cy="4.5" r="1.5"/><rect class="act d3" x="3" y="8.5" width="8" height="1.6" rx=".8"/></g>
+          <g transform="translate(6 28)"><rect width="34" height="13" rx="1.5" fill="#1e293b"/><path d="M14 4h16M14 7h16M14 10h16" stroke="#334155" stroke-width="1"/><circle class="led g d3" cx="4.5" cy="4.5" r="1.5"/><circle class="led a d1" cx="9" cy="4.5" r="1.5"/><rect class="act d2" x="3" y="8.5" width="8" height="1.6" rx=".8"/></g>
+          <g transform="translate(6 44)"><rect width="34" height="13" rx="1.5" fill="#1e293b"/><path d="M14 4h16M14 7h16M14 10h16" stroke="#334155" stroke-width="1"/><circle class="led g d2" cx="4.5" cy="4.5" r="1.5"/><circle class="led b d4" cx="9" cy="4.5" r="1.5"/><rect class="act d1" x="3" y="8.5" width="8" height="1.6" rx=".8"/></g>
+          <g transform="translate(6 60)"><rect width="34" height="13" rx="1.5" fill="#1e293b"/><path d="M14 4h16M14 7h16M14 10h16" stroke="#334155" stroke-width="1"/><circle class="led g d4" cx="4.5" cy="4.5" r="1.5"/><circle class="led b d3" cx="9" cy="4.5" r="1.5"/><rect class="act d4" x="3" y="8.5" width="8" height="1.6" rx=".8"/></g>
+          <!-- disklar -->
+          <g transform="translate(6 76)"><rect width="34" height="13" rx="1.5" fill="#1e293b"/><rect x="3" y="3" width="6" height="7" rx="1" fill="#334155"/><rect x="11" y="3" width="6" height="7" rx="1" fill="#334155"/><rect x="19" y="3" width="6" height="7" rx="1" fill="#334155"/><rect x="27" y="3" width="4" height="7" rx="1" fill="#334155"/><circle class="led g d1" cx="6" cy="5" r=".9"/><circle class="led g d3" cx="14" cy="5" r=".9"/><circle class="led g d2" cx="22" cy="5" r=".9"/></g>
+        </g>
+        <!-- logo -->
+        <path d="M23 94l5 9h-3l-2-4-2 4h-3z" fill="url(#g-brand)" />
+        <rect x="6" y="110" width="5" height="3" fill="#334155" />
+        <rect x="35" y="110" width="5" height="3" fill="#334155" />
+      </svg>
+      <span class="server-status"><i></i> <b id="server-pill-text">O'chiq</b></span>
+    </div>
+  </div>
+
+  <!-- O'yin ekrani -->
+  <div class="game" id="game" hidden></div>
+
+  <script src="avatar.js"></script>
+  <script src="bank-data.js"></script>
+  <script src="questions.js"></script>
+  <script src="renderer.js"></script>
+  <script src="agent.js"></script>
+  <script src="game.js"></script>
+  <script src="editor.js"></script>
+  <script src="library.js"></script>
+  <script src="university.js"></script>
+  <script src="university-hum.js"></script>
+  <script src="search.js"></script>
+</body>
+</html>

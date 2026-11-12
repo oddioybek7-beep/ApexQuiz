@@ -1,0 +1,17 @@
+# Bog'liqliklar va yig'ilgan fayllar
+node_modules/
+dist/
+
+# Yuklab olinadigan dastur (agent o'zi o'rnatadi)
+bin/
+
+# Tizim va muharrir fayllari
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Maxfiy ma'lumotlar
+.env
+.env.*
