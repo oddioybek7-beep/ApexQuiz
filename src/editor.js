@@ -12,6 +12,7 @@
   ];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const blank = () => ({ text: '', options: ['', '', '', ''], correct: 0 });
+  const IMG_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
   const complete = q => q.text.trim() && q.options.every(o => o.trim());
 
   let serverOnline = false;
@@ -152,7 +153,7 @@
   }
 
   function openEditor(t, isNew = false) {
-    test = { ...t, questions: (t.questions || []).map(q => ({ text: q.text, options: [...q.options], correct: q.correct })) };
+    test = { ...t, questions: (t.questions || []).map(q => ({ text: q.text, options: [...q.options], correct: q.correct, ...(q.image ? { image: q.image } : {}) })) };
     if (!test.questions.length) test.questions.push(blank());
     sel = 0;
     dirty = isNew;
@@ -193,6 +194,12 @@
         </div>
         <label class="ed-label">Savol matni <span class="ed-count" id="ed-qcount">${q.text.length}/200</span></label>
         <textarea class="ed-q" id="ed-q" maxlength="200" rows="3" placeholder="Masalan: O'zbekistonning poytaxti qaysi shahar?">${esc(q.text)}</textarea>
+        <div class="ed-img">
+          ${q.image && IMG_OK.test(q.image) ? `<img src="${q.image}" alt="">` : ''}
+          <button class="btn btn-ghost" data-img="pick">🖼 ${q.image ? 'Rasmni almashtirish' : "Rasm qo'shish"}</button>
+          ${q.image ? '<button class="btn btn-ghost" data-img="del">Olib tashlash</button>' : ''}
+          <small>ixtiyoriy · JPG, PNG yoki WebP</small>
+        </div>
         <label class="ed-label">Javoblar <span class="muted">— to'g'ri javobni belgilang</span></label>
         <div class="ed-opts">
           ${q.options.map((o, i) => `
@@ -233,7 +240,66 @@
     if (hint && complete(q)) hint.remove();
   });
 
+  // --- Savolga rasm yuklash ---
+  // Rasm ilovada kichraytiriladi (eng ko'pi 640 px, JPEG) — tez yuklanishi va server chegarasiga sig'ishi uchun
+  function shrinkImage(file) {
+    return new Promise((resolve, reject) => {
+      if (!/^image\/(jpeg|png|webp|gif|bmp)$/.test(file.type) || file.size > 25 * 1024 * 1024) return reject(new Error('type'));
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('read'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('decode'));
+        img.onload = () => {
+          let max = 640, quality = 0.82, out = '';
+          for (let i = 0; i < 7; i++) {
+            const k = Math.min(1, max / Math.max(img.width, img.height));
+            const cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(img.width * k));
+            cv.height = Math.max(1, Math.round(img.height * k));
+            const ctx = cv.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.drawImage(img, 0, 0, cv.width, cv.height);
+            out = cv.toDataURL('image/jpeg', quality);
+            if (out.length <= 200000) return resolve(out);
+            max = Math.round(max * 0.8);
+            quality -= 0.07;
+          }
+          reject(new Error('big'));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = 'image/jpeg,image/png,image/webp';
+  picker.id = 'ed-file';
+  picker.hidden = true;
+  document.body.append(picker);
+  picker.addEventListener('change', async () => {
+    const file = picker.files[0];
+    picker.value = '';
+    if (!file || !test) return;
+    try {
+      test.questions[sel].image = await shrinkImage(file);
+      changed(false);
+      renderMain();
+    } catch {
+      status("Rasmni yuklab bo'lmadi (JPG/PNG/WebP tanlang)", 'err');
+    }
+  });
+
   $('ed-main').addEventListener('click', e => {
+    const im = e.target.closest('[data-img]');
+    if (im) {
+      if (im.dataset.img === 'pick') return picker.click();
+      delete test.questions[sel].image;
+      changed(false);
+      return renderMain();
+    }
     const r = e.target.closest('[data-right]');
     if (r) {
       test.questions[sel].correct = Number(r.dataset.right);

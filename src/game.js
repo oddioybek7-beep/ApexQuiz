@@ -23,7 +23,9 @@
   const av = (code, cls = '') => `<span class="g-av ${cls}">${ApexAvatar.svg(Number(code) || 0)}</span>`;
   const badge = i => `<span class="g-hex">${SHAPES[i]}</span>`;
   // Savol rasmi: bayroq (flags/xx.svg) yoki katta emoji/belgi
-  const media = q => q.flag && /^[a-z]{2}$/.test(q.flag) ? `<img class="g-qflag" src="flags/${q.flag}.svg" alt="">` : q.visual && /^#[0-9a-f]{6}$/i.test(q.visual) ? `<div class="g-qcolor" style="background:${q.visual}"></div>` : q.visual ? `<div class="g-qvisual ${q.visual.length > 8 ? 'many' : ''}">${esc(q.visual)}</div>` : '';
+  const IMG_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+  let localQs = []; // ustoz yuklagan rasmlar shu yerda (serverdan qayta so'ralmaydi)
+  const media = q => q.image && IMG_OK.test(q.image) ? `<img class="g-qimg" src="${q.image}" alt="">` : q.flag && /^[a-z]{2}$/.test(q.flag) ? `<img class="g-qflag" src="flags/${q.flag}.svg" alt="">` : q.visual && /^#[0-9a-f]{6}$/i.test(q.visual) ? `<div class="g-qcolor" style="background:${q.visual}"></div>` : q.visual ? `<div class="g-qvisual ${q.visual.length > 8 ? 'many' : ''}">${esc(q.visual)}</div>` : '';
 
   function open() {
     el.hidden = false;
@@ -69,12 +71,14 @@
       text: q.text, options: q.options, correct: q.correct,
       ...(q.visual ? { visual: q.visual } : {}),
       ...(q.flag ? { flag: q.flag } : {}),
+      ...(q.image ? { image: q.image } : {}),
     }));
     return launch(test.name, questions, test.timer);
   }
   window.ApexGame = { startCustom };
 
   async function launch(title, questions, timer) {
+    localQs = questions;
     open();
     message("O'yin tayyorlanmoqda...");
     try {
@@ -362,6 +366,7 @@
   // ---------- Ekranlar ----------
   function render(s) {
     lastState = s;
+    if (s.question && localQs[s.qIndex] && localQs[s.qIndex].image) s.question.image = localQs[s.qIndex].image;
     stopAuto();
     countAccuracy(s);
     fx(s);

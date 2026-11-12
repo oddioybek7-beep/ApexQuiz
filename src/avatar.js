@@ -19,7 +19,7 @@ var ApexAvatar = (function () {
     ['#cbd5e1', '#334155'], // grafit
   ];
   var NAMES = {
-    shape: ['Yumaloq', 'Kubik', 'Arvoh', 'Mushuk'],
+    shape: ['Tomchi', 'Robot', 'Ayiqcha', 'Quyon'],
     color: ['Binafsha', 'Osmon', 'Yalpiz', 'Quyosh', 'Marjon', 'Apelsin', 'Pushti', 'Grafit'],
     eyes: ['Oddiy', 'Quvnoq', 'Siklop', 'Salqin'],
     acc: ["Yo'q", 'Quloqchin', "Ko'zoynak", 'Toj', 'Kepka', 'Gul'],
@@ -44,17 +44,28 @@ var ApexAvatar = (function () {
   var uid = 0;
   var INK = '#1e1b2e';
 
-  function body(shape, fill) {
+  // Yangi "stiker" uslubi: oq hoshiyali personajlar
+  //  0 Tomchi · 1 Robot · 2 Ayiqcha · 3 Quyon
+  function body(shape, fill, light) {
+    var S = ' fill="' + fill + '" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"';
     switch (shape) {
-      case 1: return '<rect x="15" y="18" width="70" height="72" rx="24" fill="' + fill + '"/>';
-      case 2: return '<path d="M18 52C18 28 32 14 50 14S82 28 82 52V86q-8 8-16 0q-8-8-16 0q-8 8-16 0q-8-8-16 0Z" fill="' + fill + '"/>';
-      case 3: return '<path d="M17 44 22 10 44 26Z M83 44 78 10 56 26Z" fill="' + fill + '"/>' +
-                     '<path d="M24 16 27 34 37 27Z M76 16 73 34 63 27Z" fill="#fff" opacity=".35"/>' +
-                     '<circle cx="50" cy="57" r="35" fill="' + fill + '"/>';
-      default: return '<path d="M50 13C77 13 89 34 89 56S73 91 50 91 11 78 11 56 23 13 50 13Z" fill="' + fill + '"/>';
+      case 1: return '<path d="M50 6v12" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M50 6v12" stroke="' + light + '" stroke-width="3" stroke-linecap="round"/>' +
+                     '<circle cx="50" cy="6" r="5"' + S + '/>' +
+                     '<rect x="8" y="42" width="10" height="22" rx="5"' + S + '/><rect x="82" y="42" width="10" height="22" rx="5"' + S + '/>' +
+                     '<rect x="15" y="18" width="70" height="70" rx="16"' + S + '/>' +
+                     '<rect x="24" y="34" width="52" height="34" rx="12" fill="#fff" opacity=".18"/>';
+      case 2: return '<circle cx="25" cy="25" r="13"' + S + '/><circle cx="75" cy="25" r="13"' + S + '/>' +
+                     '<circle cx="25" cy="25" r="6" fill="#fff" opacity=".4"/><circle cx="75" cy="25" r="6" fill="#fff" opacity=".4"/>' +
+                     '<circle cx="50" cy="56" r="36"' + S + '/>' +
+                     '<ellipse cx="50" cy="69" rx="17" ry="12" fill="#fff" opacity=".22"/>';
+      case 3: return '<ellipse cx="35" cy="22" rx="9" ry="21"' + S + '/><ellipse cx="65" cy="22" rx="9" ry="21"' + S + '/>' +
+                     '<ellipse cx="35" cy="23" rx="3.5" ry="13" fill="#fda4af" opacity=".8"/><ellipse cx="65" cy="23" rx="3.5" ry="13" fill="#fda4af" opacity=".8"/>' +
+                     '<ellipse cx="50" cy="60" rx="35" ry="31"' + S + '/>' +
+                     '<ellipse cx="50" cy="71" rx="16" ry="11" fill="#fff" opacity=".22"/>';
+      default: return '<path d="M50 7C50 7 87 43 87 61A37 31 0 0 1 13 61C13 43 50 7 50 7Z"' + S + '/>' +
+                      '<ellipse cx="50" cy="72" rx="18" ry="11" fill="#fff" opacity=".2"/>';
     }
   }
-
   function eyes(kind, dark) {
     switch (kind) {
       case 1: // quvnoq yoylar
@@ -111,9 +122,11 @@ var ApexAvatar = (function () {
     return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
       '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
       '<stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs>' +
-      '<ellipse cx="50" cy="95" rx="28" ry="4" fill="#000" opacity=".18"/>' +
-      body(p.shape, 'url(#' + id + ')') +
-      '<ellipse cx="34" cy="30" rx="11" ry="6" fill="#fff" opacity=".35" transform="rotate(-25 34 30)"/>' +
+      // fon doirasi (nishon) + soya
+      '<circle cx="50" cy="52" r="47" fill="' + c[0] + '" opacity=".16"/>' +
+      '<ellipse cx="50" cy="95" rx="26" ry="3.5" fill="#000" opacity=".2"/>' +
+      body(p.shape, 'url(#' + id + ')', c[0]) +
+      '<ellipse cx="36" cy="36" rx="9" ry="4.5" fill="#fff" opacity=".4" transform="rotate(-28 36 36)"/>' +
       '<circle cx="27" cy="64" r="5" fill="#fb7185" opacity=".35"/><circle cx="73" cy="64" r="5" fill="#fb7185" opacity=".35"/>' +
       eyes(p.eyes, c[1]) +
       accessory(p.acc) +

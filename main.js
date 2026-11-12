@@ -222,7 +222,7 @@ function api(method, urlPath, body) {
         port: srv.port,
         method,
         path: urlPath,
-        timeout: 3000,
+        timeout: 8000,
         headers: {
           Authorization: `Bearer ${srv.token}`,
           'Content-Type': 'application/json',
@@ -234,7 +234,7 @@ function api(method, urlPath, body) {
         res.setEncoding('utf8');
         res.on('data', c => {
           out += c;
-          if (out.length > 1_000_000) req.destroy(new Error('TOO_LARGE'));
+          if (out.length > 12_000_000) req.destroy(new Error('TOO_LARGE'));
         });
         res.on('end', () => {
           let json;

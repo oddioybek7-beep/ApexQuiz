@@ -35,7 +35,11 @@ if (!/^[a-f0-9]{64}$/.test(TOKEN) || !DATA_DIR) {
 
 const TOKEN_BUF = Buffer.from(TOKEN);
 const TESTS_FILE = path.join(DATA_DIR, 'tests.json');
-const MAX_BODY = 64 * 1024;
+const MAX_BODY = 8 * 1024 * 1024; // rasmli testlar uchun (har bir rasm alohida cheklangan)
+// Savol rasmi: faqat JPEG/PNG/WebP (SVG emas — unda skript bo'lishi mumkin), ~160 KB gacha
+const IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+const MAX_IMG = 220_000;
+const validImage = s => typeof s === 'string' && s.length <= MAX_IMG && IMG_RE.test(s);
 const MAX_TESTS = 500;
 const LEVELS = new Set(['middle', 'normal', 'professional']);
 const ID_RE = /^[a-f0-9]{16}$/;
@@ -221,6 +225,7 @@ function cleanDraft(qs) {
     text: clean(q && q.text, 200),
     options: [0, 1, 2, 3].map(i => clean(q && Array.isArray(q.options) ? q.options[i] : '', 80)),
     correct: q && Number.isInteger(q.correct) && q.correct >= 0 && q.correct <= 3 ? q.correct : 0,
+    ...(q && validImage(q.image) ? { image: q.image } : {}),
   }));
 }
 const isComplete = q => q.text && q.options.every(Boolean);
@@ -278,6 +283,7 @@ function validateQuestions(qs) {
     const visual = clean(q.visual, 60);
     if (visual) item.visual = visual;
     if (typeof q.flag === 'string' && FLAGS.has(q.flag)) item.flag = q.flag;
+    if (validImage(q.image)) item.image = q.image;
     out.push(item);
   }
   return out;
@@ -330,6 +336,7 @@ function playerView(g, p) {
       remainingMs: g.timer ? Math.max(0, g.deadline - now()) : null,
       visual: q.visual || null,
       flag: q.flag || null,
+      img: !!q.image,
     };
     v.answered = p.answer ? p.answer.choice : null;
   }
@@ -339,7 +346,7 @@ function playerView(g, p) {
   }
   if (g.state === 'reveal') {
     // Vaqt tugagach: savol, barcha javoblar, to'g'ri javob va o'yinchining o'z tanlovi
-    v.question = { text: q.text, options: q.options, visual: q.visual || null, flag: q.flag || null };
+    v.question = { text: q.text, options: q.options, visual: q.visual || null, flag: q.flag || null, img: !!q.image };
     v.correct = q.correct;
     v.correctText = q.options[q.correct];
     v.myChoice = p.answer ? p.answer.choice : null;
@@ -785,6 +792,20 @@ async function playerRoute(req, res) {
       p.streams.delete(res);
     });
     return;
+  }
+
+  // Savol rasmi: faqat shu o'yin o'yinchisiga va faqat boshlangan savollar uchun
+  if (req.method === 'GET' && url.pathname === '/p/img') {
+    const g = games.get(url.searchParams.get('pin') || '');
+    const p = findPlayer(g, url.searchParams.get('id'), url.searchParams.get('key') || '');
+    if (!p) return send(res, 404, { error: "O'yin topilmadi" });
+    const qi = Number(url.searchParams.get('q'));
+    const q = Number.isInteger(qi) && qi >= 0 && qi <= g.qIndex ? g.questions[qi] : null;
+    if (!q || !q.image) return send(res, 404, { error: 'Topilmadi' });
+    const m = IMG_RE.exec(q.image);
+    const buf = Buffer.from(q.image.slice(q.image.indexOf(',') + 1), 'base64');
+    res.writeHead(200, { 'Content-Type': 'image/' + m[1], 'Content-Length': buf.length, 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
+    return res.end(buf);
   }
 
   // Zaxira yo'l: jonli oqim ishlamasa telefon holatni o'zi so'rab oladi
