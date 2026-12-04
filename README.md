@@ -3,6 +3,8 @@
 Kahoot uslubidagi viktorina ilovasi (Windows, Electron). Ustoz kompyuterda o'yin boshlaydi, o'quvchilar
 telefon kamerasi bilan QR kodni skanerlab, nik va avatar tanlab qo'shiladi.
 
+**GitHub:** https://github.com/oddioybek7-beep/ApexQuiz
+
 ## Imkoniyatlar
 
 - **O'yin:** QR kod orqali qo'shilish, 768 xil SVG avatar, 1–150 ishtirokchi, taymer (o'chirish yoki sozlash),
@@ -15,6 +17,8 @@ telefon kamerasi bilan QR kodni skanerlab, nik va avatar tanlab qo'shiladi.
 ## Ishga tushirish
 
 ```bash
+git clone https://github.com/oddioybek7-beep/ApexQuiz.git
+cd ApexQuiz
 npm install
 npm start
 ```
