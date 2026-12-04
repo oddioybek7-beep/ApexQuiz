@@ -135,6 +135,190 @@
   }
 
   // ---------- Lobby ----------
+  function netBadge(inv) {
+    if (inv.online) return { cls: 'ok', text: "🌐 Internet orqali istalgan joydan", retry: false };
+    if (inv.tunnelStatus === 'installing' || inv.tunnelStatus === 'connecting') {
+      return { cls: 'warn', text: "⏳ Internet havolasi yaratilmoqda...", retry: false };
+    }
+    return { cls: 'warn', text: "⚠️ Internet havolasi ulanmadi — hozircha faqat shu kompyuter", retry: true };
+  }
+
+  function renderNetBadge(netEl, inv) {
+    const { cls, text, retry } = netBadge(inv);
+    netEl.className = `g-net ${cls}`;
+    netEl.innerHTML = `<span>${esc(text)}</span>${retry ? '<button type="button" class="g-net-retry" data-g="retry-tunnel">↻ Qayta yaratish</button>' : ''}`;
+  }
+
+  function syncInviteView() {
+    if (!info) return;
+    const qrEl = el.querySelector('#g-qr');
+    const urlEl = el.querySelector('#g-url');
+    const netEl = el.querySelector('#g-net');
+    const warnEl = el.querySelector('#g-share-warn');
+    if (qrEl) qrEl.src = info.qr;
+    if (urlEl) urlEl.textContent = info.joinUrl;
+    if (netEl) renderNetBadge(netEl, info);
+    if (warnEl) warnEl.hidden = info.online;
+    el.querySelectorAll('[data-share]').forEach(btn => {
+      btn.disabled = !info.online;
+      btn.title = info.online ? '' : "Avval internet havolasi yaratilishini kuting";
+    });
+  }
+
+  function flashBtn(btn, label) {
+    if (!btn) return;
+    const orig = btn.dataset.origLabel || btn.textContent;
+    btn.dataset.origLabel = orig;
+    btn.textContent = label;
+    clearTimeout(btn._flashTimer);
+    btn._flashTimer = setTimeout(() => {
+      if (el.contains(btn)) btn.textContent = orig;
+    }, 1600);
+  }
+
+  async function copyText(text) {
+    if (api.game.copyText) {
+      await api.game.copyText(text);
+    } else {
+      await navigator.clipboard.writeText(text);
+    }
+  }
+
+  function inviteText(inv, title) {
+    const name = String(title || 'ApexQuiz').trim();
+    return `🎯 ${name}\n🔗 Qo'shilish havolasi: ${inv.joinUrl}\n📷 Yoki o'yin ekranidagi QR kodni skanerlang (PIN: ${inv.pin})`;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function wrapChars(ctx, text, maxWidth) {
+    const lines = [];
+    let cur = '';
+    for (const ch of String(text)) {
+      if (ctx.measureText(cur + ch).width > maxWidth && cur) {
+        lines.push(cur);
+        cur = ch;
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  async function buildInviteCard(inv, title) {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = inv.qr;
+    });
+    const W = 760, H = 940;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#0b0f19';
+    ctx.fillRect(0, 0, W, H);
+
+    const glow = ctx.createRadialGradient(W / 2, 120, 20, W / 2, 120, 460);
+    glow.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
+    glow.addColorStop(1, 'rgba(11, 15, 25, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    roundRect(ctx, 36, 36, W - 72, H - 72, 28);
+    ctx.fillStyle = '#121826';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+    ctx.stroke();
+
+    // Brand + PIN badge
+    ctx.textAlign = 'left';
+    ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
+    ctx.fillStyle = '#a5b4fc';
+    ctx.fillText('ApexQuiz', 72, 92);
+
+    const pinLabel = `PIN: ${inv.pin}`;
+    ctx.font = '700 20px Consolas, monospace';
+    const pinW = ctx.measureText(pinLabel).width + 32;
+    roundRect(ctx, W - 72 - pinW, 64, pinW, 38, 12);
+    ctx.fillStyle = 'rgba(99, 102, 241, 0.18)';
+    ctx.fill();
+    ctx.fillStyle = '#c7d2fe';
+    ctx.textAlign = 'center';
+    ctx.fillText(pinLabel, W - 72 - pinW / 2, 90);
+
+    // Title
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e8ebf2';
+    ctx.font = '700 32px "Segoe UI", system-ui, sans-serif';
+    const rawTitle = String(title || 'ApexQuiz Viktorina').trim();
+    const titleWords = rawTitle.split(/\s+/);
+    const tLines = [];
+    let tCur = '';
+    for (const w of titleWords) {
+      const next = tCur ? `${tCur} ${w}` : w;
+      if (ctx.measureText(next).width > W - 140 && tCur) {
+        tLines.push(tCur);
+        tCur = w;
+      } else {
+        tCur = next;
+      }
+    }
+    if (tCur) tLines.push(tCur);
+    const shownTitle = tLines.slice(0, 2);
+    if (tLines.length > 2) shownTitle[1] = shownTitle[1].slice(0, -1) + '…';
+    shownTitle.forEach((line, idx) => ctx.fillText(line, W / 2, 152 + idx * 40));
+
+    ctx.fillStyle = '#8a93a8';
+    ctx.font = '600 20px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText("QR kodni skanerlang yoki havola orqali qo'shiling", W / 2, 232);
+
+    // QR box
+    const qrBox = 440;
+    const qrX = (W - qrBox) / 2;
+    const qrY = 264;
+    roundRect(ctx, qrX, qrY, qrBox, qrBox, 24);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.drawImage(img, qrX + 20, qrY + 20, qrBox - 40, qrBox - 40);
+
+    // URL box
+    const urlY = qrY + qrBox + 28;
+    roundRect(ctx, 68, urlY, W - 136, 126, 16);
+    ctx.fillStyle = '#0b0f19';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(99, 102, 241, 0.45)';
+    ctx.stroke();
+
+    ctx.fillStyle = '#8a93a8';
+    ctx.font = '700 15px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText("QO'SHILISH HAVOLASI", W / 2, urlY + 30);
+
+    ctx.fillStyle = '#c7d2fe';
+    ctx.font = '600 19px Consolas, monospace';
+    const urlLines = wrapChars(ctx, inv.joinUrl, W - 176).slice(0, 3);
+    urlLines.forEach((line, idx) => ctx.fillText(line, W / 2, urlY + 64 + idx * 26));
+
+    ctx.fillStyle = '#5c6579';
+    ctx.font = '500 16px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(inv.online ? 'Internet orqali istalgan joydan ulanish mumkin' : 'Faqat shu kompyuter (mahalliy manzil)', W / 2, H - 56);
+
+    return canvas.toDataURL('image/png');
+  }
+
   function renderLobby(s) {
     // Skelet bir marta chiziladi — taymer sozlamasini yozayotganda o'chib ketmasin
     if (!el.querySelector('.g-lobby')) {
@@ -142,11 +326,31 @@
         <div class="g-lobby">
           <aside class="g-side">
             <div class="g-join">
-              <div class="g-label">📷 Telefon kamerasi bilan skanerlang</div>
-              <img class="g-qr" src="${info.qr}" alt="QR kod">
-              ${info.online
-                ? `<div class="g-net ok">🌐 Internet orqali istalgan joydan</div>`
-                : `<div class="g-net warn">⚠️ Internet tunnel yo'q — faqat shu kompyuterdan</div>`}
+              <div class="g-label">📷 QR kod yoki havola orqali qo'shiling</div>
+              <img class="g-qr" id="g-qr" src="${info.qr}" alt="QR kod">
+              <div class="g-link-box">
+                <div class="g-link-head">
+                  <span class="g-link-label">🔗 Qo'shilish havolasi</span>
+                  <span class="g-pin-tag">PIN: ${esc(info.pin)}</span>
+                </div>
+                <a class="g-url" id="g-url" href="#" data-g="open-link" title="Brauzerda ochish">${esc(info.joinUrl)}</a>
+                <div class="g-link-actions">
+                  <button class="btn btn-ghost g-link-btn" type="button" data-g="copy" title="Havolani nusxalash">📋 Havola</button>
+                  <button class="btn btn-ghost g-link-btn" type="button" data-g="copy-card" title="QR kod va havola rasmini nusxalash">🖼️ QR + Havola</button>
+                  <button class="btn btn-primary g-link-btn" type="button" data-g="share-toggle" aria-expanded="false">📤 Ulashish</button>
+                </div>
+                <div class="g-share-menu" id="g-share-menu" hidden>
+                  <div class="g-share-warn" id="g-share-warn" ${info.online ? 'hidden' : ''}>⏳ Internet havolasi yaratilgach Telegram va WhatsApp orqali ulashish faollashadi</div>
+                  <button class="g-share-item" type="button" data-share="telegram" ${info.online ? '' : 'disabled'}>✈️ Telegram</button>
+                  <button class="g-share-item" type="button" data-share="whatsapp" ${info.online ? '' : 'disabled'}>💬 WhatsApp</button>
+                  <button class="g-share-item" type="button" data-share="facebook" ${info.online ? '' : 'disabled'}>📘 Facebook</button>
+                  <button class="g-share-item" type="button" data-share="twitter" ${info.online ? '' : 'disabled'}>𝕏 Twitter / X</button>
+                  <button class="g-share-item" type="button" data-g="open-link">🌐 Brauzerda ochish</button>
+                  <button class="g-share-item" type="button" data-g="copy-invite">📝 Taklif matni</button>
+                  <button class="g-share-item full" type="button" data-g="save-card">💾 QR kod + havolani PNG saqlash</button>
+                </div>
+              </div>
+              <div class="g-net" id="g-net"></div>
             </div>
             <div class="g-timer-set">
               <label class="g-switch"><input type="checkbox" id="g-timer-on"> <span>Taymer</span></label>
@@ -167,6 +371,7 @@
             <button class="btn btn-primary g-big" data-g="next" id="g-start">Boshlash ▶</button>
           </section>
         </div>`;
+      renderNetBadge(el.querySelector('#g-net'), info);
       setupTimerControls(s.timer);
     }
 
@@ -179,7 +384,7 @@
           const fresh = !seen.has(p.id);
           return `<div class="g-player ${fresh ? 'fresh' : ''}">${av(p.avatar)}<b>${esc(p.name)}</b></div>`;
         }).join('')
-      : `<div class="g-wait"><div class="g-spinner"></div><p>O'yinchilar kutilmoqda...<br><small>QR kodni skanerlab, nik va avatar tanlab qo'shiladi</small></p></div>`;
+      : `<div class="g-wait"><div class="g-spinner"></div><p>O'yinchilar kutilmoqda...<br><small>QR kodni skanerlab yoki havola orqali kirib, nik va avatar tanlab qo'shiladi</small></p></div>`;
     s.players.forEach(p => seen.add(p.id));
   }
 
@@ -445,15 +650,107 @@
             </div>` : '<div class="g-pod empty"></div>').join('')}
           </div>
           ${lb.length > 3 ? `<div class="lb lb-compact"><div class="lb-list">${lb.slice(3).map((p, i) => row(p, i + 3, lb[0].score, false)).join('')}</div></div>` : ''}
-          <button class="btn btn-primary g-big" data-g="close">Yopish</button>
+          <div class="g-end-actions">
+            ${s.historyId ? '<button class="btn btn-ghost g-big" data-g="open-history">📋 Natijalar tarixi</button>' : ''}
+            <button class="btn btn-primary g-big" data-g="close">Yopish</button>
+          </div>
         </div>`;
     }
   }
 
+  let inviteUpdating = false;
+  api.server.onUpdate(async st => {
+    if (!info || !st || !st.tunnel || inviteUpdating) return;
+    const tStatus = st.tunnel.status || 'off';
+    const isOnline = tStatus === 'online';
+    const urlChanged = isOnline && st.tunnel.url && !info.joinUrl.startsWith(st.tunnel.url);
+    if (isOnline !== info.online || tStatus !== info.tunnelStatus || urlChanged) {
+      inviteUpdating = true;
+      try {
+        const nextInv = await api.game.invite(info.pin);
+        if (info && info.pin === nextInv.pin) {
+          info = nextInv;
+          syncInviteView();
+        }
+      } catch {} finally {
+        inviteUpdating = false;
+      }
+    }
+  });
+
   el.addEventListener('click', async e => {
+    const shareBtn = e.target.closest('[data-share]');
+    if (shareBtn && info) {
+      e.preventDefault();
+      if (shareBtn.disabled) return;
+      try { await api.game.share(shareBtn.dataset.share, info.joinUrl, lastState && lastState.title); } catch {}
+      return;
+    }
+
     const b = e.target.closest('[data-g]');
     if (!b) return;
-    if (b.dataset.g === 'close') return close();
+    if (b.dataset.g === 'close') {
+      await close();
+      if (window.ApexHistory) window.ApexHistory.refresh();
+      return;
+    }
+    if (b.dataset.g === 'open-history') {
+      const hid = lastState && lastState.historyId;
+      await close();
+      if (window.ApexHistory) window.ApexHistory.open(hid);
+      return;
+    }
+    if (b.dataset.g === 'retry-tunnel') {
+      b.disabled = true;
+      try { await api.server.retryTunnel(); } catch {}
+      return;
+    }
+    if (b.dataset.g === 'share-toggle') {
+      const menu = el.querySelector('#g-share-menu');
+      if (!menu) return;
+      menu.hidden = !menu.hidden;
+      b.setAttribute('aria-expanded', String(!menu.hidden));
+      return;
+    }
+    if (b.dataset.g === 'copy' && info) {
+      e.preventDefault();
+      try {
+        await copyText(info.joinUrl);
+        flashBtn(b, '✓ Nusxalandi');
+      } catch {}
+      return;
+    }
+    if (b.dataset.g === 'copy-invite' && info) {
+      e.preventDefault();
+      try {
+        await copyText(inviteText(info, lastState && lastState.title));
+        flashBtn(b, '✓ Matn nusxalandi');
+      } catch {}
+      return;
+    }
+    if (b.dataset.g === 'copy-card' && info) {
+      e.preventDefault();
+      try {
+        const cardUrl = await buildInviteCard(info, lastState && lastState.title);
+        await api.game.copyImage(cardUrl);
+        flashBtn(b, '✓ QR + Havola nusxalandi');
+      } catch {}
+      return;
+    }
+    if (b.dataset.g === 'save-card' && info) {
+      e.preventDefault();
+      try {
+        const cardUrl = await buildInviteCard(info, lastState && lastState.title);
+        const res = await api.game.saveCard(cardUrl, info.pin);
+        if (res && res.ok) flashBtn(b, '✓ PNG saqlandi');
+      } catch {}
+      return;
+    }
+    if (b.dataset.g === 'open-link' && info) {
+      e.preventDefault();
+      try { await api.game.openJoin(info.joinUrl); } catch {}
+      return;
+    }
     if (b.dataset.g === 'pause') {
       autoOn = !autoOn;
       b.textContent = autoOn ? "⏸ To'xtatish" : '▶ Avtomatik';

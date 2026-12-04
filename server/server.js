@@ -35,7 +35,10 @@ if (!/^[a-f0-9]{64}$/.test(TOKEN) || !DATA_DIR) {
 
 const TOKEN_BUF = Buffer.from(TOKEN);
 const TESTS_FILE = path.join(DATA_DIR, 'tests.json');
-const MAX_BODY = 8 * 1024 * 1024; // rasmli testlar uchun (har bir rasm alohida cheklangan)
+const HISTORY_FILE = path.join(DATA_DIR, 'history.json');
+const MAX_HISTORY = 200;
+// Rasmli testlar uchun: 50 savol × ~220 KB rasm ≈ 11 MB (har bir rasm alohida cheklangan)
+const MAX_BODY = 12 * 1024 * 1024;
 // Savol rasmi: faqat JPEG/PNG/WebP (SVG emas — unda skript bo'lishi mumkin), ~160 KB gacha
 const IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 const MAX_IMG = 220_000;
@@ -162,10 +165,9 @@ function readBody(req, max = MAX_BODY) {
     const chunks = [];
     req.on('data', c => {
       size += c.length;
-      if (size > max) {
-        reject(new Error('TOO_LARGE'));
-        req.destroy();
-      } else chunks.push(c);
+      // Chegaradan oshsa saqlash to'xtaydi; ulanishni readJson javob yuborgach yopadi
+      if (size > max) reject(new Error('TOO_LARGE'));
+      else chunks.push(c);
     });
     req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
@@ -173,8 +175,11 @@ function readBody(req, max = MAX_BODY) {
 }
 
 async function readJson(req, res, max) {
+  // Kalit bilan tasdiqlangan ilova so'rovi hujum hisoblanmaydi — aks holda, masalan, juda katta
+  // testni avtomatik saqlash qayta-qayta urinib, butun serverni himoya rejimiga tushirib qo'yardi
+  const reject = (status, msg) => (req.trusted ? send(res, status, { error: msg }) : block(req, res, status, msg));
   if (!String(req.headers['content-type'] || '').startsWith('application/json')) {
-    block(req, res, 415, 'Faqat JSON');
+    reject(415, 'Faqat JSON');
     return null;
   }
   try {
@@ -182,7 +187,16 @@ async function readJson(req, res, max) {
     if (!v || typeof v !== 'object') throw new Error('BAD');
     return v;
   } catch (e) {
-    block(req, res, e.message === 'TOO_LARGE' ? 413 : 400, "Yaroqsiz so'rov");
+    if (e.message === 'TOO_LARGE') {
+      if (req.trusted) {
+        // Ilova so'rovi: qolgan ma'lumot tashlab yuboriladi, so'ng tushunarli xato qaytariladi
+        if (!req.complete) await new Promise(r => { req.once('end', r); req.once('close', r); });
+        reject(413, 'Hajm juda katta (rasmlar sonini kamaytiring)');
+      } else {
+        reject(413, "Yaroqsiz so'rov");
+        res.on('finish', () => req.destroy()); // begona so'rov: javobdan keyin ulanish uziladi
+      }
+    } else reject(400, "Yaroqsiz so'rov");
     return null;
   }
 }
@@ -242,6 +256,82 @@ function writeTests(tests) {
   fs.renameSync(tmp, TESTS_FILE);
 }
 
+// ---------- O'yin tarixi (faqat tests/history kabi server-data ichida, faqat ustoz uchun) ----------
+function readHistory() {
+  let raw;
+  try {
+    raw = fs.readFileSync(HISTORY_FILE, 'utf8');
+  } catch (e) {
+    if (e.code === 'ENOENT') return [];
+    throw e;
+  }
+  const arr = JSON.parse(raw);
+  if (!Array.isArray(arr)) return [];
+  return arr.filter(h => h && ID_RE.test(h.id) && typeof h.title === 'string' && Array.isArray(h.records));
+}
+
+function writeHistory(list) {
+  const tmp = HISTORY_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(list, null, 2));
+  fs.renameSync(tmp, HISTORY_FILE);
+}
+
+function historySummary(h) {
+  const players = Array.isArray(h.players) ? h.players : [];
+  let correct = 0;
+  let total = 0;
+  for (const r of h.records) {
+    const resps = Array.isArray(r.responses) ? r.responses : [];
+    for (const rp of resps) {
+      total++;
+      if (rp.correct) correct++;
+    }
+  }
+  return {
+    id: h.id,
+    pin: h.pin || '',
+    title: h.title,
+    playedAt: h.playedAt || null,
+    timer: Number.isInteger(h.timer) ? h.timer : 0,
+    totalQuestions: Number(h.totalQuestions) || h.records.length,
+    revealedQuestions: h.records.length,
+    playerCount: players.length,
+    accuracy: total ? Math.round((correct / total) * 100) : 0,
+    top: players.slice(0, 3).map(p => ({ name: p.name, avatar: p.avatar, score: p.score })),
+    playerNames: players.map(p => p.name),
+  };
+}
+
+function saveGameHistory(g) {
+  if (!g || g.historySaved || !g.records.length) return;
+  g.historySaved = true;
+  try {
+    const entry = {
+      id: g.historyId,
+      pin: g.pin,
+      title: g.title,
+      playedAt: new Date().toISOString(),
+      timer: g.timer,
+      totalQuestions: g.questions.length,
+      players: ranking(g).map((p, idx) => ({
+        id: p.id,
+        name: p.name,
+        avatar: p.avatar,
+        score: p.score,
+        rank: idx + 1,
+      })),
+      records: g.records,
+    };
+    const list = readHistory();
+    list.unshift(entry);
+    if (list.length > MAX_HISTORY) list.length = MAX_HISTORY;
+    writeHistory(list);
+    log(`O'yin tarixi saqlandi: "${g.title}" (${g.records.length} savol, ${entry.players.length} o'yinchi)`, 'ok');
+  } catch (e) {
+    log(`Tarixni saqlashda xato: ${e.message}`, 'warn');
+  }
+}
+
 // =====================================================================
 //                              O'YINLAR
 // =====================================================================
@@ -293,6 +383,7 @@ function createGame(title, questions, timer) {
   const pin = newPin();
   const g = {
     pin,
+    historyId: crypto.randomBytes(8).toString('hex'),
     // QR kod ichidagi maxfiy kod (96-bit). PIN ekranda ko'rsatilmaydi, faqat QR orqali
     // qo'shiladi — QR'ni ko'rmagan odam kodni taxmin qila olmaydi.
     joinToken: crypto.randomBytes(12).toString('hex'),
@@ -304,6 +395,8 @@ function createGame(title, questions, timer) {
     qStart: 0,
     deadline: 0,
     players: new Map(),
+    records: [],
+    historySaved: false,
     clock: null,
     lastActive: now(),
   };
@@ -351,6 +444,30 @@ function playerView(g, p) {
     v.correctText = q.options[q.correct];
     v.myChoice = p.answer ? p.answer.choice : null;
   }
+  if (g.state === 'end') {
+    let correctCount = 0;
+    let wrongCount = 0;
+    let missedCount = 0;
+    v.review = g.records.map(rec => {
+      const rp = (rec.responses || []).find(x => x.playerId === p.id);
+      const isCorrect = !!(rp && rp.correct);
+      const myChoice = rp ? rp.choice : null;
+      if (isCorrect) correctCount++;
+      else if (myChoice != null) wrongCount++;
+      else missedCount++;
+      return {
+        qIndex: rec.qIndex,
+        text: rec.text,
+        myChoice,
+        myChoiceText: rp ? rp.choiceText : null,
+        correct: rec.correct,
+        correctText: rec.options ? rec.options[rec.correct] : '',
+        isCorrect,
+        points: rp ? rp.points : 0,
+      };
+    });
+    v.summary = { correct: correctCount, wrong: wrongCount, missed: missedCount, total: g.records.length };
+  }
   return v;
 }
 
@@ -359,6 +476,7 @@ function hostView(g) {
   const players = [...g.players.values()];
   const v = {
     pin: g.pin,
+    historyId: g.historyId,
     title: g.title,
     state: g.state,
     qIndex: g.qIndex,
@@ -431,6 +549,25 @@ function reveal(g) {
     p.score += points;
     p.last = { correct: points > 0, points, answered: !!p.answer, place: points ? correct.indexOf(p) + 1 : null };
   }
+  const dist = [0, 0, 0, 0];
+  for (const p of players) if (p.answer) dist[p.answer.choice]++;
+  g.records.push({
+    qIndex: g.qIndex,
+    text: q.text,
+    options: q.options,
+    correct: q.correct,
+    distribution: dist,
+    responses: players.map(p => ({
+      playerId: p.id,
+      name: p.name,
+      avatar: p.avatar,
+      choice: p.answer ? p.answer.choice : null,
+      choiceText: p.answer ? q.options[p.answer.choice] : null,
+      correct: !!(p.answer && p.answer.choice === q.correct),
+      points: pointsFor.get(p) || 0,
+      timeMs: p.answer ? Math.max(0, p.answer.at - g.qStart) : null,
+    })),
+  });
   g.state = 'reveal';
   broadcast(g);
 }
@@ -441,6 +578,7 @@ function nextStep(g) {
   if (g.qIndex + 1 < g.questions.length) startQuestion(g);
   else {
     g.state = 'end';
+    saveGameHistory(g);
     broadcast(g);
     log(`O'yin tugadi: PIN ${g.pin}`, 'info');
   }
@@ -448,6 +586,10 @@ function nextStep(g) {
 
 function closeGame(g, reason = "O'yin yopildi") {
   clearTimeout(g.clock);
+  if (g.state === 'question' && [...g.players.values()].some(p => p.answer)) {
+    reveal(g);
+  }
+  saveGameHistory(g);
   for (const p of g.players.values()) {
     for (const res of p.streams) {
       sse(res, { state: 'closed', reason });
@@ -487,6 +629,7 @@ async function adminRoute(req, res) {
     authFails.push(now());
     return block(req, res, 401, "Kalit noto'g'ri");
   }
+  req.trusted = true;
 
   const url = new URL(req.url, 'http://127.0.0.1');
   const parts = url.pathname.split('/').filter(Boolean);
@@ -580,6 +723,28 @@ async function adminRoute(req, res) {
       log(`Test o'chirildi: "${tests[idx].name}"`);
       tests.splice(idx, 1);
       writeTests(tests);
+      return send(res, 200, { ok: true });
+    }
+  }
+
+  // ----- O'yin tarixi (faqat ustoz kompyuterida) -----
+  if (url.pathname === '/api/history') {
+    if (req.method === 'GET') return send(res, 200, readHistory().map(historySummary));
+    if (req.method === 'DELETE') {
+      writeHistory([]);
+      log("O'yin tarixi tozalandi");
+      return send(res, 200, { ok: true });
+    }
+  }
+  if (parts.length === 3 && parts[0] === 'api' && parts[1] === 'history') {
+    if (!ID_RE.test(parts[2])) return send(res, 400, { error: "ID noto'g'ri" });
+    const list = readHistory();
+    const idx = list.findIndex(h => h.id === parts[2]);
+    if (idx < 0) return send(res, 404, { error: 'Tarix topilmadi' });
+    if (req.method === 'GET') return send(res, 200, list[idx]);
+    if (req.method === 'DELETE') {
+      list.splice(idx, 1);
+      writeHistory(list);
       return send(res, 200, { ok: true });
     }
   }

@@ -352,7 +352,12 @@
     status('Saqlanmoqda…');
     saving = api.tests.save(test).then(
       saved => { status('✓ Saqlandi', 'ok'); test.updatedAt = saved.updatedAt; return true; },
-      err => { dirty = true; status('Saqlab bo\'lmadi — server ishlayaptimi?', 'err'); return false; },
+      err => {
+        dirty = true;
+        const big = /Hajm juda katta|TOO_LARGE/.test(String(err && err.message));
+        status(big ? 'Saqlab bo\'lmadi — rasmlar hajmi juda katta, ayrim rasmlarni olib tashlang' : 'Saqlab bo\'lmadi — server ishlayaptimi?', 'err');
+        return false;
+      },
     );
     const ok = await saving;
     saving = null;

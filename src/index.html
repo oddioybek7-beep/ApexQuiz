@@ -26,6 +26,7 @@
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-bars" viewBox="0 0 24 24"><path d="M6 20v-5M12 20v-10M18 20V4"/></symbol>
@@ -63,6 +64,9 @@
         </button>
         <button class="nav-item" data-page="tests">
           <svg class="ico"><use href="#i-list"/></svg> Testlarim
+        </button>
+        <button class="nav-item" data-page="history">
+          <svg class="ico"><use href="#i-history"/></svg> Tarix
         </button>
         <button class="nav-item" data-page="profile">
           <svg class="ico"><use href="#i-user"/></svg> Profil
@@ -240,6 +244,9 @@
           <small class="muted" id="empty-text">"Yangi test" tugmasi orqali birinchi testingizni yarating</small>
         </div>
       </section>
+
+      <!-- O'yin tarixi (faqat ustoz uchun) -->
+      <section class="page" id="page-history"></section>
 
       <!-- Test muharriri -->
       <section class="page" id="page-editor">
@@ -528,6 +535,7 @@
   <script src="renderer.js"></script>
   <script src="agent.js"></script>
   <script src="game.js"></script>
+  <script src="history.js"></script>
   <script src="editor.js"></script>
   <script src="library.js"></script>
   <script src="university.js"></script>

@@ -22,6 +22,7 @@
     background: var(--bg); color: var(--text); overflow-x: hidden;
     display: flex; flex-direction: column; min-height: 100dvh;
   }
+  #app { flex: 1; display: flex; flex-direction: column; min-height: 100dvh; width: 100%; }
   /* Harakatlanuvchi "aurora" fon */
   .aurora { position: fixed; inset: -20%; z-index: -1; filter: blur(60px); opacity: .55; pointer-events: none; }
   .aurora i { position: absolute; width: 55vmax; height: 55vmax; border-radius: 50%; animation: drift 18s ease-in-out infinite alternate; }
@@ -123,9 +124,28 @@
   @keyframes tick { 50% { transform: scale(1.06); } }
   .bar { height: 7px; background: rgba(255,255,255,.08); border-radius: 4px; overflow: hidden; }
   .bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--brand-1), var(--brand-2)); transition: width .1s linear; }
-  .qcard { padding: 20px 18px; }
+  .qcard { padding: 18px 16px; text-align: center; }
+  .qcard h2 { font-size: clamp(17px, 4.4vw, 22px); line-height: 1.35; overflow-wrap: anywhere; }
+  .qtag { display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: #a5b4fc; background: rgba(129,140,248,.14); padding: 4px 10px; border-radius: 99px; margin-bottom: 8px; }
 
-  .answers { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 290px; }
+  .answers { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 240px; }
+  .answers.stack { grid-template-columns: 1fr; min-height: 0; }
+  .wait-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-radius: 18px; }
+  .wait-head strong { font-size: 15px; }
+  .wait-head small { display: block; color: var(--muted); font-size: 12.5px; }
+  .answers.stack .ans { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; padding: 13px 46px 13px 14px; border-radius: 18px; }
+  .answers.stack .ans .hex { width: 38px; height: 42px; }
+  .answers.stack .ans .hex svg { width: 18px; height: 18px; }
+  .answers.stack .ans .letter { top: 50%; transform: translateY(-50%); right: 14px; font-size: 26px; }
+  .answers.stack .ans .txt { font-size: 15.5px; }
+  @media (max-width: 390px) {
+    .answers { grid-template-columns: 1fr; min-height: 0; }
+    .answers .ans { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; padding: 13px 46px 13px 14px; border-radius: 18px; }
+    .answers .ans .hex { width: 38px; height: 42px; }
+    .answers .ans .hex svg { width: 18px; height: 18px; }
+    .answers .ans .letter { top: 50%; transform: translateY(-50%); right: 14px; font-size: 26px; }
+    .answers .ans .txt { font-size: 15.5px; }
+  }
   .ans {
     position: relative; border-radius: 24px; color: #fff; padding: 16px 12px;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center;
@@ -224,6 +244,21 @@
   .rv.right .hex { background: #fff; color: var(--cd); }
   .rv.right .rv-letter { color: #fff; }
   .rv.dim { opacity: .4; filter: saturate(.4); }
+
+  /* Yakuniy natija sharhi */
+  .end-rev { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; margin-top: 4px; }
+  .end-rev-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); text-align: center; margin-top: 4px; }
+  .end-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); }
+  .end-item.ok { border-color: rgba(16,185,129,.35); }
+  .end-item.bad { border-color: rgba(239,68,68,.35); }
+  .end-mark { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; font-weight: 900; flex: none; background: rgba(148,163,184,.18); color: #cbd5e1; }
+  .end-item.ok .end-mark { background: rgba(16,185,129,.2); color: #6ee7b7; }
+  .end-item.bad .end-mark { background: rgba(239,68,68,.2); color: #fda4af; }
+  .end-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .end-body strong { font-size: 13.5px; line-height: 1.35; overflow-wrap: anywhere; }
+  .end-body small { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .end-item.ok .end-body small { color: #6ee7b7; }
+  .end-item.bad .end-body small { color: #fda4af; }
 </style>
 </head>
 <body>
@@ -298,8 +333,8 @@
     if (!validInvite) {
       screen(h('main', { class: 'center' },
         h('div', { class: 'big-emoji' }, '📷'),
-        h('h1', {}, 'QR kodni skanerlang'),
-        h('p', { class: 'muted' }, joinError || "O'yinga qo'shilish uchun o'qituvchi ekranidagi QR kodni telefon kamerasi bilan skanerlang.")), false);
+        h('h1', {}, 'QR kod yoki havola kerak'),
+        h('p', { class: 'muted' }, joinError || "O'yinga qo'shilish uchun o'qituvchi ekranidagi QR kodni skanerlang yoki ulanish havolasini oching.")), false);
       return;
     }
     const counter = h('span', { class: 'counter' }, `${draftName.length}/20`);
@@ -479,20 +514,27 @@
       clock.classList.toggle('low', left < 5000);
     };
 
+    const longOpts = q.options.some(o => String(o).length > 24);
     const body = view.answered != null
-      ? h('div', { class: 'glass wait' },
-          h('div', { class: 'ans picked a' + view.answered }, badge(view.answered), h('span', { class: 'letter' }, LETTERS[view.answered])),
-          h('h2', {}, 'Javob qabul qilindi!'),
-          h('div', { class: 'dots' }, h('i'), h('i'), h('i')),
-          h('p', { class: 'muted' }, 'Boshqalar javob berishini kutyapmiz'))
-      : h('div', { class: 'answers' }, q.options.map((opt, i) =>
+      ? [
+          h('div', { class: 'glass wait-head' },
+            h('div', {}, h('strong', {}, '✓ Javob qabul qilindi'), h('small', {}, 'Boshqalar javob berishini kutyapmiz')),
+            h('div', { class: 'dots' }, h('i'), h('i'), h('i'))),
+          h('div', { class: 'review' }, q.options.map((opt, i) => {
+            const mine = i === view.answered;
+            return h('div', { class: `rv a${i}${mine ? ' right mine' : ' dim'}` },
+              badge(i), h('span', { class: 'rv-letter' }, LETTERS[i]), h('span', { class: 'rv-text' }, opt),
+              mine ? h('span', { class: 'rv-tag' }, 'TANLANDI') : null);
+          }))
+        ]
+      : h('div', { class: 'answers' + (longOpts ? ' stack' : '') }, q.options.map((opt, i) =>
           h('button', { class: 'ans a' + i, onclick: () => answer(i) },
             badge(i), h('span', { class: 'letter' }, LETTERS[i]), h('span', { class: 'txt' }, opt))));
 
     screen(h('main', {},
       h('div', { class: 'qtop' }, h('span', { class: 'qnum' }, 'Savol ', h('b', {}, view.qIndex + 1), ` / ${view.total}`), clock),
       timed ? h('div', { class: 'bar' }, fill) : null,
-      h('div', { class: 'glass qcard' }, media(q), h('h2', {}, q.text)),
+      h('div', { class: 'glass qcard' }, h('span', { class: 'qtag' }, `Savol ${view.qIndex + 1}`), media(q), h('h2', {}, q.text)),
       body));
     if (timed) { tick(); timerId = setInterval(tick, 100); }
   }
@@ -502,8 +544,9 @@
     view = { ...view, answered: choice };
     questionScreen();
     try {
-      await fetch('/p/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      const r = await fetch('/p/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pin: me.pin, id: me.id, key: me.key, choice }) });
+      if (!r.ok) fetchState();
     } catch {}
   }
 
@@ -531,6 +574,8 @@
 
   function endScreen() {
     const medal = ['🥇', '🥈', '🥉'][view.rank - 1];
+    const sum = view.summary || null;
+    const rev = Array.isArray(view.review) ? view.review : [];
     screen(h('main', { class: 'center' },
       h('div', { class: 'stage pop' }, ava(me.avatar)),
       medal ? h('div', { class: 'medal' }, medal) : null,
@@ -538,7 +583,25 @@
       h('h1', {}, view.rank <= 3 ? 'Ajoyib natija!' : 'Yaxshi o\'yin!'),
       h('div', { class: 'stats' },
         h('div', {}, h('b', {}, `${view.rank}-o'rin`), h('small', {}, `${view.players} ishtirokchidan`)),
-        h('div', {}, h('b', {}, view.score), h('small', {}, 'jami ball'))),
+        h('div', {}, h('b', {}, view.score), h('small', {}, 'jami ball')),
+        sum ? h('div', {}, h('b', {}, `${sum.correct} / ${sum.total}`), h('small', {}, "to'g'ri javob")) : null,
+        sum ? h('div', {}, h('b', {}, `${sum.total ? Math.round((sum.correct / sum.total) * 100) : 0}%`), h('small', {}, 'aniqlik')) : null),
+      rev.length ? [
+        h('div', { class: 'end-rev-title' }, 'Savollar natijasi'),
+        h('div', { class: 'end-rev' }, rev.map(item => {
+          const st = item.isCorrect ? 'ok' : item.myChoice != null ? 'bad' : 'none';
+          const detail = item.isCorrect
+            ? `✓ ${LETTERS[item.myChoice]}: ${item.myChoiceText} (+${item.points} ball)`
+            : item.myChoice != null
+            ? `✗ Tanladingiz: ${LETTERS[item.myChoice]} (${item.myChoiceText}) · To'g'risi: ${LETTERS[item.correct]} (${item.correctText})`
+            : `⏱ Javob berilmadi · To'g'risi: ${LETTERS[item.correct]} (${item.correctText})`;
+          return h('div', { class: `end-item ${st}` },
+            h('span', { class: 'end-mark' }, item.isCorrect ? '✓' : item.myChoice != null ? '✗' : '⏱'),
+            h('div', { class: 'end-body' },
+              h('strong', {}, `${item.qIndex + 1}. ${item.text}`),
+              h('small', {}, detail)));
+        }))
+      ] : null,
       h('p', { class: 'muted' }, view.title)));
   }
 
@@ -547,7 +610,7 @@
     screen(h('main', { class: 'center' },
       h('div', { class: 'big-emoji' }, '👋'),
       h('h1', {}, reason || "O'yin yopildi"),
-      h('p', { class: 'muted' }, "Yangi o'yinga qo'shilish uchun yangi QR kodni skanerlang.")), false);
+      h('p', { class: 'muted' }, "Yangi o'yinga qo'shilish uchun yangi QR kodni skanerlang yoki havolani oching.")), false);
   }
 
   if (me && validInvite && invite.pin !== me.pin) { store.clear(); me = null; }

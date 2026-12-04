@@ -22,6 +22,12 @@ contextBridge.exposeInMainWorld('apex', {
   },
   game: {
     create: (title, questions, timer) => ipcRenderer.invoke('game:create', { title, questions, timer }),
+    invite: pin => ipcRenderer.invoke('game:invite', pin),
+    openJoin: url => ipcRenderer.invoke('game:openJoin', url),
+    share: (platform, url, title) => ipcRenderer.invoke('game:share', { platform, url, title }),
+    copyText: text => ipcRenderer.invoke('game:copyText', text),
+    copyImage: dataUrl => ipcRenderer.invoke('game:copyImage', dataUrl),
+    saveCard: (dataUrl, pin) => ipcRenderer.invoke('game:saveCard', { dataUrl, pin }),
     state: pin => ipcRenderer.invoke('game:state', pin),
     next: pin => ipcRenderer.invoke('game:next', pin),
     settings: (pin, timer) => ipcRenderer.invoke('game:settings', pin, timer),
@@ -33,5 +39,11 @@ contextBridge.exposeInMainWorld('apex', {
     get: id => ipcRenderer.invoke('tests:get', id),
     save: test => ipcRenderer.invoke('tests:save', test),
     remove: id => ipcRenderer.invoke('tests:remove', id),
+  },
+  history: {
+    list: () => ipcRenderer.invoke('history:list'),
+    get: id => ipcRenderer.invoke('history:get', id),
+    remove: id => ipcRenderer.invoke('history:remove', id),
+    clear: () => ipcRenderer.invoke('history:clear'),
   },
 });

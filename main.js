@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, session } = require('electron');
+const { app, BrowserWindow, ipcMain, session, shell, clipboard, nativeImage, dialog } = require('electron');
 const { spawn } = require('child_process');
 const crypto = require('crypto');
 const http = require('http');
@@ -26,6 +26,21 @@ function cloudflaredPath() {
   return fs.existsSync(bundled) ? bundled : path.join(userBin(), 'cloudflared.exe');
 }
 let win = null;
+let quitting = false; // ilova yopilayotganda tunnel/server to'xtashi xato deb yozilmasin
+
+// Faqat bitta nusxa: ilova ikkinchi marta ochilsa yangi server/tunnel yaratilmaydi,
+// mavjud oyna oldinga chiqariladi (aks holda bir nechta server bitta tests.json'ga yozadi)
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (!win) return;
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+  });
+}
 
 // ================== Server boshqaruvi ==================
 const srv = {
@@ -180,6 +195,8 @@ function startServer() {
     });
     proc.stderr.setEncoding('utf8');
     proc.stderr.on('data', d => log(d.trim(), 'error'));
+    // Jarayonni ishga tushirib bo'lmasa (masalan antivirus bloklasa) — main jarayon qulamasin
+    proc.on('error', e => log('Serverni ishga tushirib bo\'lmadi: ' + e.message, 'error'));
 
     proc.on('exit', code => {
       clearTimeout(timer);
@@ -234,7 +251,7 @@ function api(method, urlPath, body) {
         res.setEncoding('utf8');
         res.on('data', c => {
           out += c;
-          if (out.length > 12_000_000) req.destroy(new Error('TOO_LARGE'));
+          if (out.length > 16_000_000) req.destroy(new Error('TOO_LARGE'));
         });
         res.on('end', () => {
           let json;
@@ -402,8 +419,16 @@ async function startTunnel() {
   };
   p.stdout.on('data', onData);
   p.stderr.on('data', onData);
+  // cloudflared.exe ishga tushmasa (o'chirilgan/buzilgan) — ilova qulamasin
+  p.on('error', e => {
+    if (tunnel.proc === p) tunnel.proc = null;
+    log('Tunnel dasturini ishga tushirib bo\'lmadi: ' + e.message, 'error');
+    setTunnel('error');
+  });
   p.on('exit', () => {
+    if (tunnel.proc !== p) return; // ataylab to'xtatilgan (stopTunnel) yoki eski jarayon
     tunnel.proc = null;
+    if (quitting) return;
     if (srv.status === 'running') {
       setTunnel('error');
       log('Internet tunnel uzildi', 'error');
@@ -428,12 +453,21 @@ function joinBase() {
   return tunnel.status === 'online' && tunnel.url ? tunnel.url : `http://127.0.0.1:${srv.gamePort}`;
 }
 
+const gameTokens = new Map();
+const JOIN_URL_RE = /^(https:\/\/[a-z0-9-]+\.trycloudflare\.com|http:\/\/127\.0\.0\.1:\d+)\/\?pin=\d{6}&t=[a-f0-9]{24}$/;
+const PNG_DATA_RE = /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/;
+
+async function buildInvite(pin, token) {
+  const joinUrl = `${joinBase()}/?pin=${pin}&t=${token}`;
+  const qr = await QRCode.toDataURL(joinUrl, { margin: 1, width: 420, errorCorrectionLevel: 'M', color: { dark: '#0b0f19', light: '#ffffff' } });
+  return { pin, joinUrl, qr, online: tunnel.status === 'online', tunnelStatus: tunnel.status };
+}
+
 async function createGame(data) {
   if (srv.status !== 'running') await startServer();
   const g = await api('POST', '/api/games', { title: String(data?.title ?? ''), questions: data?.questions, timer: Number(data?.timer) });
-  const joinUrl = `${joinBase()}/?pin=${g.pin}&t=${g.token}`;
-  const qr = await QRCode.toDataURL(joinUrl, { margin: 1, width: 420, errorCorrectionLevel: 'M', color: { dark: '#0b0f19', light: '#ffffff' } });
-  return { pin: g.pin, joinUrl, qr, online: tunnel.status === 'online' };
+  gameTokens.set(g.pin, g.token);
+  return buildInvite(g.pin, g.token);
 }
 
 const checkPin = pin => {
@@ -469,10 +503,64 @@ handle('tunnel:retry', async () => {
   return publicState();
 });
 handle('game:create', data => createGame(data));
+handle('game:invite', async pin => {
+  const p = checkPin(pin);
+  const token = gameTokens.get(p);
+  if (!token) throw new Error('NO_GAME');
+  return buildInvite(p, token);
+});
+handle('game:openJoin', async url => {
+  if (typeof url !== 'string' || !JOIN_URL_RE.test(url)) throw new Error('BAD_URL');
+  await shell.openExternal(url);
+  return { ok: true };
+});
+handle('game:share', async ({ platform, url, title } = {}) => {
+  if (typeof url !== 'string' || !JOIN_URL_RE.test(url)) throw new Error('BAD_URL');
+  const msg = `${String(title || 'ApexQuiz').slice(0, 80)} — o'yinga qo'shiling!`;
+  const targets = {
+    telegram: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(msg)}`,
+    whatsapp: `https://wa.me/?text=${encodeURIComponent(`${msg} ${url}`)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+    twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(msg)}&url=${encodeURIComponent(url)}`,
+  };
+  const target = targets[platform];
+  if (!target) throw new Error('BAD_PLATFORM');
+  await shell.openExternal(target);
+  return { ok: true };
+});
+handle('game:copyText', text => {
+  clipboard.writeText(String(text ?? '').slice(0, 4000));
+  return { ok: true };
+});
+handle('game:copyImage', dataUrl => {
+  if (typeof dataUrl !== 'string' || dataUrl.length > 4_000_000 || !PNG_DATA_RE.test(dataUrl)) {
+    throw new Error('BAD_IMAGE');
+  }
+  clipboard.writeImage(nativeImage.createFromDataURL(dataUrl));
+  return { ok: true };
+});
+handle('game:saveCard', async ({ dataUrl, pin } = {}) => {
+  const p = checkPin(pin);
+  if (typeof dataUrl !== 'string' || dataUrl.length > 4_000_000 || !PNG_DATA_RE.test(dataUrl)) {
+    throw new Error('BAD_IMAGE');
+  }
+  const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    title: 'QR kod va havolani saqlash',
+    defaultPath: `ApexQuiz-${p}.png`,
+    filters: [{ name: 'PNG rasm', extensions: ['png'] }],
+  });
+  if (canceled || !filePath) return { ok: false, canceled: true };
+  fs.writeFileSync(filePath, nativeImage.createFromDataURL(dataUrl).toPNG());
+  return { ok: true, filePath };
+});
 handle('game:state', pin => api('GET', `/api/games/${checkPin(pin)}`));
 handle('game:next', pin => api('POST', `/api/games/${checkPin(pin)}/next`));
 handle('game:settings', (pin, timer) => api('POST', `/api/games/${checkPin(pin)}/settings`, { timer: Number(timer) }));
-handle('game:end', pin => api('DELETE', `/api/games/${checkPin(pin)}`));
+handle('game:end', pin => {
+  const p = checkPin(pin);
+  gameTokens.delete(p);
+  return api('DELETE', `/api/games/${p}`);
+});
 const checkId = id => {
   if (!/^[a-f0-9]{16}$/.test(String(id))) throw new Error('BAD_ID');
   return String(id);
@@ -485,6 +573,10 @@ handle('tests:remove', id => {
   if (!/^[a-f0-9]{16}$/.test(String(id))) throw new Error('BAD_ID');
   return api('DELETE', `/api/tests/${id}`);
 });
+handle('history:list', () => api('GET', '/api/history'));
+handle('history:get', id => api('GET', `/api/history/${checkId(id)}`));
+handle('history:remove', id => api('DELETE', `/api/history/${checkId(id)}`));
+handle('history:clear', () => api('DELETE', '/api/history'));
 
 // ================== Oyna ==================
 function createWindow() {
@@ -539,6 +631,7 @@ async function autoSetup() {
 }
 
 app.whenReady().then(() => {
+  if (!gotLock) return; // ikkinchi nusxa — oyna ochilmaydi
   // Kamera, mikrofon, joylashuv va h.k. so'rovlari rad etiladi
   session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
   createWindow();
@@ -548,6 +641,7 @@ app.whenReady().then(() => {
 });
 
 app.on('before-quit', () => {
+  quitting = true;
   if (tunnel.proc) tunnel.proc.kill();
   if (srv.proc) {
     srv.stopping = true;

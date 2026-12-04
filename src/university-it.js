@@ -38,10 +38,10 @@
     ['Kriptografiya', '🔐', [
       ['Simmetrik shifrlash', "Shifrlash va ochish uchun bitta umumiy kalit ishlatiladigan usul"],
       ['Asimmetrik shifrlash', "Ochiq va yopiq kalitlar juftligidan foydalanadigan usul"],
-      ['Xesh funksiya', "Istalgan hajmdagi ma'lumotni belgilangan uzunlikdagi qiymatga aylantiruvchi funksiya"],
+      ['Xesh funksiya', "Istalgan ma'lumotni belgilangan uzunlikdagi qiymatga aylantiruvchi funksiya"],
       ['Raqamli imzo', "Hujjat muallifi va yaxlitligini yopiq kalit yordamida tasdiqlash"],
       ['AES', "Keng qo'llaniladigan simmetrik blokli shifrlash standarti"],
-      ['RSA', "Katta sonlarni ko'paytuvchilarga ajratish qiyinligiga asoslangan asimmetrik algoritm"],
+      ['RSA', "Katta sonlarni ko'paytuvchilarga ajratish qiyinligiga asoslangan algoritm"],
       ['SHA-256', "256 bitli natija beruvchi xesh algoritmi"],
       ['Tuz (salt)', "Parolni xeshlashdan oldin qo'shiladigan tasodifiy qiymat"],
       ['Ochiq kalit', "Hammaga oshkor qilinadigan, shifrlash yoki imzoni tekshirish kaliti"],
