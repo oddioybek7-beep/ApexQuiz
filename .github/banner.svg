@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0f17"/><stop offset=".6" stop-color="#0d1730"/><stop offset="1" stop-color="#0a2350"/></linearGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1b2a44" stroke-width="1"/></pattern>
+  <radialGradient id="glow" cx=".8" cy=".3" r=".6"><stop offset="0" stop-color="#409cff" stop-opacity=".18"/><stop offset="1" stop-color="#409cff" stop-opacity="0"/></radialGradient>
+  <clipPath id="card"><rect width="1200" height="360" rx="18"/></clipPath>
+  
+</defs>
+<style>
+
+  .ap{opacity:0;animation:ap 12s ease-out infinite}
+  @keyframes ap{0%{opacity:0;transform:translateY(8px)}5%{opacity:1;transform:none}90%{opacity:1}97%,100%{opacity:0}}
+  .tm{stroke-dasharray:113.1;stroke-dashoffset:0;animation:tm 12s linear infinite} @keyframes tm{0%{stroke-dashoffset:0}50.0%,100%{stroke-dashoffset:113.1}}
+  .tc0{opacity:0;animation:tc0 12s steps(1) infinite} @keyframes tc0{0%{opacity:0}0.00%{opacity:1}8.33%,100%{opacity:0}}
+  .tc1{opacity:0;animation:tc1 12s steps(1) infinite} @keyframes tc1{0%{opacity:0}8.33%{opacity:1}16.67%,100%{opacity:0}}
+  .tc2{opacity:0;animation:tc2 12s steps(1) infinite} @keyframes tc2{0%{opacity:0}16.67%{opacity:1}25.00%,100%{opacity:0}}
+  .tc3{opacity:0;animation:tc3 12s steps(1) infinite} @keyframes tc3{0%{opacity:0}25.00%{opacity:1}33.33%,100%{opacity:0}}
+  .tc4{opacity:0;animation:tc4 12s steps(1) infinite} @keyframes tc4{0%{opacity:0}33.33%{opacity:1}41.67%,100%{opacity:0}}
+  .tc5{opacity:0;animation:tc5 12s steps(1) infinite} @keyframes tc5{0%{opacity:0}41.67%{opacity:1}50.00%,100%{opacity:0}}
+  .wr{animation:wr 12s infinite} @keyframes wr{0%,50.00%{opacity:1}52.08%,90.00%{opacity:0.18}92.08%,100%{opacity:1}}
+  .rt{animation:rt 12s infinite} @keyframes rt{0%,50.00%{opacity:0}52.08%,90.00%{opacity:1}92.08%,100%{opacity:0}}
+  .lbd{animation:lbd 12s infinite} @keyframes lbd{0%,54.17%{opacity:0}56.25%,90.00%{opacity:1}92.08%,100%{opacity:0}}
+  .gw{transform-box:fill-box;transform-origin:left;animation:gw 12s ease-out infinite} @keyframes gw{0%,54.2%{transform:scaleX(0)}62.5%,100%{transform:scaleX(1)}}
+  .pt{animation:pt 12s ease-out infinite} @keyframes pt{0%,50.0%{opacity:0;transform:translateY(10px)}53.3%{opacity:1;transform:none}68.3%,100%{opacity:0;transform:translateY(-14px)}}
+  .live{animation:lv 1.2s ease-in-out infinite alternate}
+  @keyframes lv{to{opacity:.3}}
+  .ring{transform-box:fill-box;transform-origin:center;animation:ring 1.8s ease-out infinite}
+  @keyframes ring{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.8);opacity:0}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}.cd,.ap,.lb,.dr{opacity:1!important;stroke-dashoffset:0!important}}
+</style>
+<g clip-path="url(#card)">
+  <rect width="1200" height="360" fill="url(#bg)"/>
+  <rect width="1200" height="360" fill="url(#grid)" opacity=".5"/>
+  <rect width="1200" height="360" fill="url(#glow)"/>
+  <g>
+    <rect x="44" y="36" width="92" height="26" rx="13" fill="#0f2a1f" stroke="#1f6f4a"/>
+    <circle cx="60" cy="49" r="4" fill="#2ecc71" class="live"/>
+    <text x="72" y="54" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="12" letter-spacing="3" fill="#2ecc71">LIVE</text>
+    <text x="152" y="54" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="12" letter-spacing="3" fill="#409cff">ELECTRON · WINDOWS · VIKTORINA</text>
+    <text x="44" y="112" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="42" font-weight="800" fill="#e6edf3">ApexQuiz</text>
+    <text x="44" y="144" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" fill="#a9c7f5">Kahoot uslubidagi viktorina — o'quvchilar QR kod orqali qo'shiladi</text>
+  </g>
+  <g class="ap" style="animation-delay:0.25s">
+    <rect x="44" y="172" width="248" height="62" rx="12" fill="#0a0e15" stroke="#24324d"/>
+    <rect x="44" y="184" width="3" height="38" rx="1.5" fill="#409cff"/>
+    <rect x="58" y="185" width="36" height="36" rx="10" fill="#409cff" fill-opacity=".16" stroke="#409cff" stroke-opacity=".5"/>
+    <text x="76" y="208" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="800" fill="#409cff">?</text>
+    <text x="104" y="201" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#e6edf3">6 800+ savol</text>
+    <text x="104" y="219" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="10.5" fill="#7d8590">129 mavzu · 6 bo'lim</text>
+  </g>
+  <g class="ap" style="animation-delay:0.55s">
+    <rect x="306" y="172" width="248" height="62" rx="12" fill="#0a0e15" stroke="#24324d"/>
+    <rect x="306" y="184" width="3" height="38" rx="1.5" fill="#a855f7"/>
+    <rect x="320" y="185" width="36" height="36" rx="10" fill="#a855f7" fill-opacity=".16" stroke="#a855f7" stroke-opacity=".5"/>
+    <text x="338" y="208" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="800" fill="#a855f7">QR</text>
+    <text x="366" y="201" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#e6edf3">QR orqali</text>
+    <text x="366" y="219" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="10.5" fill="#7d8590">telefon kamerasi bilan</text>
+  </g>
+  <g class="ap" style="animation-delay:0.85s">
+    <rect x="44" y="246" width="248" height="62" rx="12" fill="#0a0e15" stroke="#24324d"/>
+    <rect x="44" y="258" width="3" height="38" rx="1.5" fill="#f59e0b"/>
+    <rect x="58" y="259" width="36" height="36" rx="10" fill="#f59e0b" fill-opacity=".16" stroke="#f59e0b" stroke-opacity=".5"/>
+    <text x="76" y="282" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="800" fill="#f59e0b">☺</text>
+    <text x="104" y="275" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#e6edf3">768 avatar</text>
+    <text x="104" y="293" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="10.5" fill="#7d8590">1–150 ishtirokchi</text>
+  </g>
+  <g class="ap" style="animation-delay:1.15s">
+    <rect x="306" y="246" width="248" height="62" rx="12" fill="#0a0e15" stroke="#24324d"/>
+    <rect x="306" y="258" width="3" height="38" rx="1.5" fill="#2ecc71"/>
+    <rect x="320" y="259" width="36" height="36" rx="10" fill="#2ecc71" fill-opacity=".16" stroke="#2ecc71" stroke-opacity=".5"/>
+    <text x="338" y="282" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="800" fill="#2ecc71">★</text>
+    <text x="366" y="275" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#e6edf3">1000 ball</text>
+    <text x="366" y="293" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="10.5" fill="#7d8590">reyting · shohsupa</text>
+  </g>
+  <text x="44" y="338" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="12.5" fill="#7d8590">↗ github.com/oddioybek7-beep/ApexQuiz</text>
+  <rect x="600" y="32" width="560" height="296" rx="14" fill="#0a0e15" fill-opacity=".85" stroke="#24324d"/>
+  <text x="622" y="62" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="11.5" letter-spacing="2.5" fill="#409cff">SAVOL 7 / 10 · KIMYO</text>
+  <circle cx="1114" cy="76" r="18" fill="none" stroke="#24324d" stroke-width="4"/><circle class="tm" cx="1114" cy="76" r="18" fill="none" stroke="#f2cc60" stroke-width="4" stroke-linecap="round" transform="rotate(-90 1114 76)"/>
+  <text class="tc0" x="1114" y="81" text-anchor="middle" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="13" font-weight="700" fill="#e6edf3">20</text>
+  <text class="tc1" x="1114" y="81" text-anchor="middle" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="13" font-weight="700" fill="#e6edf3">17</text>
+  <text class="tc2" x="1114" y="81" text-anchor="middle" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="13" font-weight="700" fill="#e6edf3">14</text>
+  <text class="tc3" x="1114" y="81" text-anchor="middle" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="13" font-weight="700" fill="#e6edf3">11</text>
+  <text class="tc4" x="1114" y="81" text-anchor="middle" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="13" font-weight="700" fill="#e6edf3">8</text>
+  <text class="tc5" x="1114" y="81" text-anchor="middle" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="13" font-weight="700" fill="#e6edf3">5</text>
+  <text x="880.0" y="120" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#e6edf3">Suvning kimyoviy formulasi qaysi?</text>
+  <g class="wr"><rect x="622" y="140" width="252" height="52" rx="10" fill="#e5484d"/><text x="644" y="173" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="18" fill="#fff">▲</text><text x="674" y="174" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" font-weight="700" fill="#fff">CO₂</text></g>
+  <g><rect x="884" y="140" width="252" height="52" rx="10" fill="#3e8ef7"/><text x="906" y="173" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="18" fill="#fff">◆</text><text x="936" y="174" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" font-weight="700" fill="#fff">H₂O</text></g>
+  <g class="rt" opacity="0"><rect x="881" y="137" width="258" height="58" rx="12" fill="none" stroke="#fff" stroke-width="3"/><text x="1116" y="174" text-anchor="end" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" font-weight="800" fill="#fff">✓</text></g>
+  <g class="wr"><rect x="622" y="202" width="252" height="52" rx="10" fill="#d9a400"/><text x="644" y="235" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="18" fill="#fff">●</text><text x="674" y="236" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" font-weight="700" fill="#fff">NaCl</text></g>
+  <g class="wr"><rect x="884" y="202" width="252" height="52" rx="10" fill="#2fa36b"/><text x="906" y="235" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="18" fill="#fff">■</text><text x="936" y="236" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" font-weight="700" fill="#fff">O₂</text></g>
+  <g class="lbd" opacity="0"><text x="622" y="278" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="11" fill="#7d8590">REYTING</text>
+    <text x="692" y="278" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#f2cc60">1. Aziza</text><rect x="692" y="286" width="120" height="6" rx="3" fill="#24324d"/><rect class="gw" x="692" y="286" width="120" height="6" rx="3" fill="#f2cc60"/><text x="816" y="278" text-anchor="end" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="11" fill="#9fb3cf">6000</text>
+    <text x="848" y="278" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#c0c8d4">2. Jasur</text><rect x="848" y="286" width="120" height="6" rx="3" fill="#24324d"/><rect class="gw" x="848" y="286" width="100" height="6" rx="3" fill="#c0c8d4"/><text x="972" y="278" text-anchor="end" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="11" fill="#9fb3cf">5000</text>
+    <text x="1004" y="278" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#d08b4f">3. Madina</text><rect x="1004" y="286" width="120" height="6" rx="3" fill="#24324d"/><rect class="gw" x="1004" y="286" width="80" height="6" rx="3" fill="#d08b4f"/><text x="1128" y="278" text-anchor="end" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="11" fill="#9fb3cf">4000</text>
+  </g>
+  <text class="pt" x="1114" y="132" text-anchor="middle" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="18" font-weight="800" fill="#2ecc71" opacity="0">+1000</text>
+</g>
+<rect x=".5" y=".5" width="1199" height="359" rx="18" fill="none" stroke="#24324d"/>
+</svg>
