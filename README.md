@@ -2,6 +2,10 @@
   <a href="https://github.com/oddioybek7-beep/ApexQuiz"><img src=".github/banner.svg" width="100%" alt="ApexQuiz" /></a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/oddioybek7-beep/ApexQuiz"><img src=".github/preview.svg" width="100%" alt="Ko'rinish" /></a>
+</p>
+
 # ApexQuiz
 
 Kahoot uslubidagi viktorina ilovasi (Windows, Electron). Ustoz kompyuterda o'yin boshlaydi, o'quvchilar
